@@ -128,7 +128,7 @@
 
   /* mission */
   .mission { display: grid; grid-template-columns: 1.618fr 1fr; gap: var(--s5); align-items: center; }
-  @media (max-width: 900px) { .mission { grid-template-columns: 1fr; } .mission .emblem { order: -1; max-width: 320px; margin: 0 auto; width: 100%; } .mission .emblem phi-divider { height: 240px !important; } }
+  @media (max-width: 900px) { .mission { grid-template-columns: 1fr; } .mission .emblem { order: -1; max-width: 320px; margin: 0 auto; width: 100%; } .mission .emblem phi-shell { height: 320px; width: 100%; margin-left: 0; } }
   .pillars { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin-top: var(--s5); }
   @media (max-width: 640px) { .pillars { grid-template-columns: 1fr; } }
   .pillars li { padding: var(--s3); background: var(--panel); border: 1px solid var(--faint); border-radius: 3px; transition: border-color .4s; }
@@ -136,7 +136,7 @@
   .pillars h3 { font-family: var(--mono); font-weight: 400; font-size: .68rem; letter-spacing: .26em; text-transform: uppercase; color: var(--text); margin-bottom: var(--s1); }
   .pillars h3 i { font-style: normal; color: var(--accent); margin-right: .7em; }
   .pillars p { color: var(--muted); font-size: .95rem; }
-  .emblem phi-divider { margin: 0; }
+  .emblem phi-shell { height: 500px; width: 124%; margin-left: -12%; }
 
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: var(--s6); border-top: 1px solid var(--faint); border-bottom: 1px solid var(--faint); }
   .stats div { padding: var(--s4) var(--s3); text-align: center; }
@@ -273,7 +273,7 @@
           <li class="reveal"><h3><i>✦</i>Open Collaboration</h3><p>Building openly, sharing freely, and inviting global participation.</p></li>
         </ul>
       </div>
-      <div class="emblem reveal" aria-hidden="true"><phi-divider ticks="off" height="420" speed="9"></phi-divider></div>
+      <div class="emblem reveal" aria-hidden="true"><phi-shell></phi-shell></div>
     </div>
 
   </div>
@@ -436,331 +436,126 @@
 </footer>
 
 <script>
-/*!
- * <phi-divider> — Resource Lab golden-ratio section break
- *
- * A looping canvas animation built from the logo's own geometry: a golden
- * triangle (36° apex) subdivided recursively. Every subdivision is the same
- * triangle scaled by 1/φ and rotated, so zooming in by exactly φ lands on the
- * starting frame again — the loop is seamless by construction.
- *
- * Usage:
- *   <script src="phi-divider.js" defer><\/script>
- *   <phi-divider></phi-divider>                      default: "zoom"
- *   <phi-divider variant="frieze"></phi-divider>     band of triangles
- *
- * Attributes (all optional):
- *   variant   "zoom" | "frieze"            default "zoom"
- *   height    px height of the band        default 200 (zoom) / 120 (frieze)
- *   speed     seconds per φ-step           default 7 (zoom) / 5 (frieze)
- *   ticks     "off" hides the φ-ruler lines beside the zoom emblem
- *
- * Colours come from CSS custom properties, falling back to the site palette:
- *   --phi-line   (default #ccdcf5)   line work
- *   --phi-accent (default #ff8c42)   spiral + focal point
- *
- * Respects prefers-reduced-motion (draws one still frame) and only animates
- * while on screen.
- */
+/* <phi-shell> — a golden-spiral seashell drawn in glowing dots.
+   The shell grows by φ every half turn. Rings of dots drift outward along it,
+   so it keeps "growing" forever while the shell gently rocks in 3D. */
 (() => {
-  const PHI = (1 + Math.sqrt(5)) / 2;
-  const S = Math.tan(Math.PI / 10); // half-base / height of a golden triangle (tan 18°)
+  const PHI = (1 + Math.sqrt(5)) / 2, TAU = Math.PI * 2;
+  const B = Math.log(PHI) / Math.PI;               // growth per radian: ×φ per half turn
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // ── complex helpers ([re, im]) ──
-  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
-  const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
-  const div = (a, b) => {
-    const d = b[0] * b[0] + b[1] * b[1];
-    return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
+  // glossy dot sprites (rendered once)
+  const sprite = (core, mid, rim) => {
+    const s = 64, c = document.createElement('canvas'); c.width = c.height = s;
+    const g = c.getContext('2d');
+    let gr = g.createRadialGradient(s * 0.5, s * 0.5, 0, s * 0.5, s * 0.5, s * 0.5);
+    gr.addColorStop(0, core); gr.addColorStop(0.45, mid); gr.addColorStop(0.8, rim); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(s / 2, s / 2, s / 2, 0, TAU); g.fill();
+    gr = g.createRadialGradient(s * 0.38, s * 0.36, 0, s * 0.38, s * 0.36, s * 0.16);   // specular highlight
+    gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(s * 0.38, s * 0.36, s * 0.16, 0, TAU); g.fill();
+    return c;
   };
-  const cpow = (a, u) => {
-    const r = Math.pow(Math.hypot(a[0], a[1]), u), th = Math.atan2(a[1], a[0]) * u;
-    return [r * Math.cos(th), r * Math.sin(th)];
-  };
+  let CYAN, ORANGE;
 
-  // Unit golden triangle, y pointing down: apex A on top, base B (left) – C (right).
-  const A = [0, 0], B = [-S, 1], Cc = [S, 1];
-  // Spiral similarity f with f(A)=B, f(B)=C, f(C)=D … (scale 1/φ, rotation 108°)
-  const a = div(sub(Cc, B), sub(B, A));
-  const O = div(sub(B, mul(a, A)), sub([1, 0], a)); // fixed point — the "eye"
-  const AO = sub(A, O);
-  // P(u): continuous spiral through every vertex; P(0)=A, P(1)=B, P(2)=C, P(3)=D …
-  const P = (u) => { const w = mul(AO, cpow(a, u)); return [O[0] + w[0], O[1] + w[1]]; };
-  const SCALE = (u) => Math.pow(PHI, -u); // size of the triangle whose apex is P(u)
-
-  const smooth = (e0, e1, x) => {
-    const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
-    return t * t * (3 - 2 * t);
-  };
-
-  const reduceMotion = window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  // ── one shared animation loop for every divider on the page ──
-  const live = new Set();
-  let raf = 0;
-  const tick = (now) => {
-    raf = 0;
-    for (const el of live) el._draw(now / 1000);
-    if (live.size && !(reduceMotion && reduceMotion.matches)) raf = requestAnimationFrame(tick);
-  };
-  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
-
-  class PhiDivider extends HTMLElement {
+  class PhiShell extends HTMLElement {
     connectedCallback() {
-      if (this._canvas) return;
+      if (this.cv) return;
+      CYAN = CYAN || sprite('rgba(240,252,255,1)', 'rgba(120,225,255,0.95)', 'rgba(35,105,225,0.7)');
+      ORANGE = ORANGE || sprite('rgba(255,240,225,1)', 'rgba(255,150,80,0.95)', 'rgba(230,90,30,0.7)');
       this.setAttribute('aria-hidden', 'true');
-      this.style.display = 'block';
-      this.style.position = 'relative';
-      this.style.width = '100%';
-      this.style.pointerEvents = 'none';
-      this._variant = this.getAttribute('variant') === 'frieze' ? 'frieze' : 'zoom';
-      const h = parseFloat(this.getAttribute('height')) ||
-        (this._variant === 'frieze' ? 120 : 200);
-      this.style.height = h + 'px';
-      this._speed = parseFloat(this.getAttribute('speed')) ||
-        (this._variant === 'frieze' ? 5 : 7);
-      this._ticks = this.getAttribute('ticks') !== 'off';
-
-      const c = document.createElement('canvas');
-      c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
-      this.appendChild(c);
-      this._canvas = c;
-      this._ctx = c.getContext('2d');
-
-      this._ro = new ResizeObserver(() => this._resize());
-      this._ro.observe(this);
-      this._io = new IntersectionObserver((entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) { live.add(this); kick(); } else live.delete(this);
-        }
-      }, { rootMargin: '100px' });
-      this._io.observe(this);
-      this._resize();
+      this.style.display = 'block'; this.style.position = 'relative';
+      this.cv = document.createElement('canvas');
+      this.cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
+      this.appendChild(this.cv); this.ctx = this.cv.getContext('2d');
+      // geometry
+      this.RINGS = 120; this.PER = 34;              // rings along the spiral, dots per ring
+      this.U0 = -6 * Math.PI; this.U1 = 0.0;        // three turns, outermost at u = 0
+      this.dU = (this.U1 - this.U0) / this.RINGS;
+      this.K = 0.42;                                // tube radius as a share of spiral radius (whorls nearly touch)
+      this.TWIST = 1.6;                             // how much the dot rows wind around the tube
+      this.pts = new Float32Array(this.RINGS * this.PER * 6);
+      this.order = new Uint32Array(this.RINGS * this.PER);
+      new ResizeObserver(() => this.resize()).observe(this);
+      new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; if (this.visible) this.kick(); }).observe(this);
+      this.last = 0; this.time = 0;
+      this.resize();
     }
-
-    disconnectedCallback() {
-      live.delete(this);
-      this._ro && this._ro.disconnect();
-      this._io && this._io.disconnect();
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2), r = this.getBoundingClientRect();
+      this.W = r.width; this.H = r.height;
+      this.cv.width = Math.round(r.width * dpr); this.cv.height = Math.round(r.height * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // measure the shell once at its rest pose, then scale and centre it in the box
+      const n = this.project(0, 0.62, -0.3, 1, 0, 0, 0);
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (let i = 0; i < n; i++) { const o = i * 6, x = this.pts[o], y = this.pts[o + 1], r = this.pts[o + 3];
+        x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r); }
+      this.fit = Math.min(this.W * 0.96 / (x1 - x0), this.H * 0.96 / (y1 - y0));
+      this.ox = this.W / 2 - (x0 + x1) / 2 * this.fit; this.oy = this.H / 2 - (y0 + y1) / 2 * this.fit;
+      this.draw();
     }
-
-    _resize() {
-      const r = this.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      this._w = r.width; this._h = r.height;
-      this._canvas.width = Math.round(r.width * dpr);
-      this._canvas.height = Math.round(r.height * dpr);
-      this._ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const cs = getComputedStyle(this);
-      this._line = cs.getPropertyValue('--phi-line').trim() || '#ccdcf5';
-      this._accent = cs.getPropertyValue('--phi-accent').trim() || '#ff8c42';
-      this._draw(performance.now() / 1000);
+    kick() { if (!this.raf && !reduce.matches) this.raf = requestAnimationFrame((n) => this.loop(n)); }
+    loop(now) {
+      this.raf = 0;
+      const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0; this.last = now;
+      this.time += dt; this.draw();
+      if (this.visible) this.kick(); else this.last = 0;
     }
-
-    _draw(seconds) {
-      if (!this._w) return;
-      const still = reduceMotion && reduceMotion.matches;
-      const t = still ? 0.38 : seconds / this._speed; // in φ-steps
-      const ctx = this._ctx;
-      ctx.clearRect(0, 0, this._w, this._h);
-      if (this._variant === 'frieze') this._frieze(ctx, t);
-      else this._zoom(ctx, t);
-    }
-
-    // ───────────────── variant: zoom ─────────────────
-    _zoom(ctx, t) {
-      const W = this._w, H = this._h;
-      const eh = H * 0.78;                     // emblem height
-      const ox = W / 2, oy = (H - eh) / 2;     // apex position
-      const X = (p) => ox + p[0] * eh, Y = (p) => oy + p[1] * eh;
-      const f = t - Math.floor(t);             // only the fractional part matters
-      const baseY = oy + eh;
-      const line = this._line, accent = this._accent;
-
-      // φ-ruler: ticks flow outward from the emblem, spaced in powers of φ
-      if (this._ticks) {
-        const gap = S * eh + 18;
-        const L = W / 2 - gap - 8;
-        if (L > 40) {
-          for (const side of [-1, 1]) {
-            const g = ctx.createLinearGradient(ox + side * gap, 0, ox + side * (W / 2), 0);
-            g.addColorStop(0, line); g.addColorStop(1, 'transparent');
-            ctx.globalAlpha = 0.35;
-            ctx.strokeStyle = g; ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(ox + side * gap, baseY + 0.5);
-            ctx.lineTo(ox + side * (W / 2), baseY + 0.5);
-            ctx.stroke();
-            for (let k = -2; k < 18; k++) {
-              const q = Math.pow(PHI, -(k - f));      // 1 → far edge, →0 at the emblem
-              const d = gap + L * q;
-              const spacing = L * q * (1 - 1 / PHI);
-              const alpha = smooth(1.5, 10, spacing) * (1 - smooth(0.55, 1.0, q));
-              if (alpha <= 0.01) continue;
-              const x = ox + side * d;
-              const th = 3 + 26 * Math.sqrt(q);
-              ctx.globalAlpha = 0.55 * alpha;
-              ctx.strokeStyle = line;
-              ctx.beginPath(); ctx.moveTo(x, baseY); ctx.lineTo(x, baseY - th); ctx.stroke();
-              ctx.globalAlpha = 0.8 * alpha;
-              ctx.fillStyle = (k % 3 === 0) ? accent : line;
-              ctx.beginPath(); ctx.arc(x, baseY - th, 1.4, 0, Math.PI * 2); ctx.fill();
-            }
-          }
+    // project every dot for drift f (0–1), pose (tilt, yaw), twist phase tw; returns the dot count
+    project(f, tilt, yaw, scale, ox, oy, tw) {
+      const ct = Math.cos(tilt), st = Math.sin(tilt), cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const D = 3.4;                                // camera distance (in shell radii)
+      const { RINGS, PER, U0, dU, K, TWIST, pts } = this;
+      let n = 0;
+      for (let k = 0; k < RINGS; k++) {
+        const u = U0 + (k + f) * dU;
+        const r = Math.exp(B * u), rho = K * r;
+        const cu = Math.cos(u), su = Math.sin(u);
+        const life = Math.min(1, (k + f) / 12) * Math.min(1, (RINGS - (k + f)) / 1.5);
+        for (let j = 0; j < PER; j++) {
+          const v = (j / PER) * TAU + u * TWIST + tw;
+          const cv = Math.cos(v), sv = Math.sin(v);
+          const x = (r + rho * cv) * cu, y = (r + rho * cv) * su, z = rho * sv;
+          const y2 = y * ct - z * st, z2 = y * st + z * ct;
+          const x3 = x * cy + z2 * sy, z3 = -x * sy + z2 * cy;
+          const p = D / (D - z3), o = n * 6;
+          pts[o] = ox + x3 * p * scale;
+          pts[o + 1] = oy + y2 * p * scale;
+          pts[o + 2] = z3;
+          pts[o + 3] = Math.max(0.5, rho * (TAU / PER) * 0.44 * p * scale);
+          pts[o + 4] = life;
+          pts[o + 5] = j === 0 ? 1 : 0;
+          n++;
         }
       }
-
-      // Emblem interior, clipped to the fixed outer triangle
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(X(A), Y(A)); ctx.lineTo(X(B), Y(B)); ctx.lineTo(X(Cc), Y(Cc)); ctx.closePath();
-      ctx.clip();
-
-      // Subdivision lines: segments P(j)→P(j+2) cover the whole structure.
-      ctx.strokeStyle = line;
-      ctx.lineCap = 'round';
-      for (let j = -3; j < 22; j++) {
-        const u = j - f;
-        const p = P(u), q = P(u + 2);
-        const len = Math.hypot(q[0] - p[0], q[1] - p[1]) * eh;
-        const alpha = smooth(1.5, 14, len);
-        if (alpha <= 0.01) continue;
-        ctx.globalAlpha = 0.75 * alpha;
-        ctx.lineWidth = Math.min(1.4, 0.5 + len / 120);
-        ctx.beginPath(); ctx.moveTo(X(p), Y(p)); ctx.lineTo(X(q), Y(q)); ctx.stroke();
+      return n;
+    }
+    draw() {
+      const { ctx, W, H, pts } = this; if (!W || !this.fit) return;
+      const t = reduce.matches ? 3 : this.time;
+      const f = (t / 1.6) % 1;                       // one ring of outward growth every 1.6 s
+      const tilt = 0.62 + Math.sin(t * 0.23) * 0.1;  // gentle rocking
+      const yaw = -0.3 + Math.sin(t * 0.17) * 0.14;
+      const n = this.project(f, tilt, yaw, this.fit, this.ox, this.oy, t * 0.08);
+      // paint back to front
+      const order = this.order;
+      for (let i = 0; i < n; i++) order[i] = i;
+      order.sort((a, b) => pts[a * 6 + 2] - pts[b * 6 + 2]);
+      ctx.clearRect(0, 0, W, H);
+      for (let q = 0; q < n; q++) {
+        const o = order[q] * 6, rad = pts[o + 3], z = pts[o + 2];
+        const a = pts[o + 4] * (0.28 + 0.72 * Math.min(1, Math.max(0, (z + 1.2) / 2.2)));
+        if (a < 0.02) continue;
+        ctx.globalAlpha = a;
+        ctx.drawImage(pts[o + 5] ? ORANGE : CYAN, pts[o] - rad, pts[o + 1] - rad, rad * 2, rad * 2);
       }
-
-      // Golden spiral (log spiral through every vertex), glow + core
-      const drawSpiral = (width, strength) => {
-        ctx.lineWidth = width;
-        ctx.strokeStyle = accent;
-        const step = 0.04;
-        let prev = P(0.3);
-        for (let v = 0.3 + step; v < 12; v += step) {
-          const cur = P(v);
-          const alpha = smooth(0.3, 1.6, v) * (1 - smooth(7, 11.5, v));
-          ctx.globalAlpha = strength * alpha;
-          ctx.beginPath(); ctx.moveTo(X(prev), Y(prev)); ctx.lineTo(X(cur), Y(cur)); ctx.stroke();
-          prev = cur;
-        }
-      };
-      drawSpiral(4, 0.12);
-      drawSpiral(1.2, 0.9);
-
-      // Vertex nodes riding outward along the spiral
-      for (let j = 0; j < 14; j++) {
-        const u = j - f;
-        if (u < 0.05) continue;
-        const p = P(u);
-        const sz = SCALE(u);
-        const alpha = smooth(0.05, 0.9, u) * (1 - smooth(6, 10, u));
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = j % 2 ? line : accent;
-        ctx.beginPath(); ctx.arc(X(p), Y(p), Math.max(0.6, 2.6 * Math.sqrt(sz)), 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore();
-
-      // The eye — the fixed point everything spirals toward
-      const breathe = 0.5 + 0.5 * Math.sin(t * Math.PI * 2);
-      const ex = X(O), ey = Y(O);
-      const rg = ctx.createRadialGradient(ex, ey, 0, ex, ey, 10 + 4 * breathe);
-      rg.addColorStop(0, accent); rg.addColorStop(1, 'transparent');
-      ctx.globalAlpha = 0.35 + 0.25 * breathe;
-      ctx.fillStyle = rg;
-      ctx.beginPath(); ctx.arc(ex, ey, 14, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.beginPath(); ctx.arc(ex, ey, 1.3, 0, Math.PI * 2); ctx.fill();
-
-      // Fixed outer frame (the logo silhouette)
-      ctx.globalAlpha = 0.95;
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 1.5;
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(X(A), Y(A)); ctx.lineTo(X(B), Y(B)); ctx.lineTo(X(Cc), Y(Cc)); ctx.closePath();
-      ctx.stroke();
       ctx.globalAlpha = 1;
     }
-
-    // ───────────────── variant: frieze ─────────────────
-    _frieze(ctx, t) {
-      const W = this._w, H = this._h;
-      const th = H * 0.8;                 // triangle height
-      const top = (H - th) / 2;
-      const half = S * th;                // half base in px
-      const period = 2 * half;            // one up + one down triangle
-      const scroll = t * period * 0.5;    // drift half a period per φ-step
-      const line = this._line, accent = this._accent;
-
-      const first = Math.floor((scroll - half * 2) / half);
-      const last = Math.ceil((scroll + W + half * 2) / half);
-
-      for (let w = first; w <= last; w++) {
-        const up = (w % 2 + 2) % 2 === 0;
-        const cx = w * half - scroll;
-        // map unit coords → screen; down triangles are the up one rotated 180°
-        const X = (p) => cx + (up ? p[0] : -p[0]) * th;
-        const Y = (p) => top + (up ? p[1] : 1 - p[1]) * th;
-
-        // outline
-        ctx.globalAlpha = 0.5;
-        ctx.strokeStyle = line; ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(X(A), Y(A)); ctx.lineTo(X(B), Y(B)); ctx.lineTo(X(Cc), Y(Cc)); ctx.closePath();
-        ctx.stroke();
-
-        // subdivisions
-        for (let j = 0; j < 12; j++) {
-          const p = P(j), q = P(j + 2);
-          const len = Math.hypot(q[0] - p[0], q[1] - p[1]) * th;
-          const alpha = smooth(1.5, 10, len);
-          if (alpha <= 0.01) continue;
-          ctx.globalAlpha = 0.28 * alpha;
-          ctx.beginPath(); ctx.moveTo(X(p), Y(p)); ctx.lineTo(X(q), Y(q)); ctx.stroke();
-        }
-
-        // spiral with a travelling pulse; phase tied to world index → seamless wave
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(X(A), Y(A)); ctx.lineTo(X(B), Y(B)); ctx.lineTo(X(Cc), Y(Cc)); ctx.closePath();
-        ctx.clip();
-        const phase = ((t * 0.9 + w * 0.11) % 1 + 1) % 1;
-        const centre = 1 + phase * 7;
-        ctx.strokeStyle = accent;
-        const step = 0.05;
-        let prev = P(1.2);
-        for (let v = 1.2 + step; v < 10; v += step) {
-          const cur = P(v);
-          const fade = smooth(1.2, 2.2, v) * (1 - smooth(7, 10, v));
-          const pulse = Math.exp(-Math.pow((v - centre) / 0.55, 2));
-          ctx.globalAlpha = fade * (0.14 + 0.86 * pulse);
-          ctx.lineWidth = 1 + 1.2 * pulse;
-          ctx.beginPath(); ctx.moveTo(X(prev), Y(prev)); ctx.lineTo(X(cur), Y(cur)); ctx.stroke();
-          prev = cur;
-        }
-        ctx.restore();
-      }
-
-      // fade both ends of the band
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'destination-in';
-      const g = ctx.createLinearGradient(0, 0, W, 0);
-      const e = Math.min(0.25, 160 / Math.max(W, 1));
-      g.addColorStop(0, 'rgba(0,0,0,0)');
-      g.addColorStop(e, 'rgba(0,0,0,1)');
-      g.addColorStop(1 - e, 'rgba(0,0,0,1)');
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-      ctx.globalCompositeOperation = 'source-over';
-    }
+    disconnectedCallback() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; }
   }
-
-  if (!customElements.get('phi-divider')) customElements.define('phi-divider', PhiDivider);
-  if (reduceMotion && reduceMotion.addEventListener) {
-    reduceMotion.addEventListener('change', kick);
-  }
+  if (!customElements.get('phi-shell')) customElements.define('phi-shell', PhiShell);
+  if (reduce.addEventListener) reduce.addEventListener('change', () => document.querySelectorAll('phi-shell').forEach((e) => { e.draw(); e.kick(); }));
 })();
 
 </script>
