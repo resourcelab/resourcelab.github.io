@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Resource Lab — Experimental Hub for the Resource Based Economy</title>
+<meta name="description" content="Resource Lab is an experimental hub prototyping and launching initiatives that advance the principles of a Resource Based Economy." />
+<meta name="theme-color" content="#030a14" />
+<link rel="icon" href="../favicon.ico" sizes="any" />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Oxanium:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ── design system (shared with the landing page) ── */
+  :root {
+    --bg: #030a14; --bg-2: #061120; --panel: #071426; --panel-2: #0a1a30;
+    --line: #ccdcf5; --accent: #ff8c42; --accent-2: #ffa064;
+    --text: #e6eef9; --muted: #7f97b5; --faint: rgba(204,220,245,0.08); --faint-2: rgba(204,220,245,0.16);
+    --sans: 'Inter', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    --brand: 'Oxanium', var(--sans);
+    /* φ spacing — Fibonacci steps */
+    --s1: 8px; --s2: 13px; --s3: 21px; --s4: 34px; --s5: 55px; --s6: 89px; --s7: 144px;
+    --wrap: 1180px;
+    --phi-line: var(--line); --phi-accent: var(--accent);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-weight: 300; line-height: 1.618; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  img, svg { display: block; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--s4); }
+  @media (max-width: 640px) { .wrap { padding: 0 var(--s3); } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+
+  /* type */
+  .label { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); }
+  .label .n { color: var(--muted); margin-right: .9em; }
+  .title {
+    font-family: var(--brand); font-weight: 400; text-transform: uppercase; letter-spacing: 0.1em;
+    font-size: clamp(1.6rem, 3.4vw, 2.6rem); line-height: 1.2; margin: var(--s3) 0 var(--s3); color: var(--text);
+  }
+  .intro { color: var(--muted); font-size: clamp(1.02rem, 1.6vw, 1.15rem); max-width: 58ch; }
+
+  /* buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: .7em; padding: 0.85rem 1.8rem; border-radius: 2px;
+    font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.26em; text-transform: uppercase; text-decoration: none;
+    cursor: pointer; border: 1px solid transparent; transition: background .35s, box-shadow .35s, transform .35s, border-color .35s, color .35s;
+  }
+  .btn-primary { background: var(--accent); color: #1a0d03; }
+  .btn-primary:hover { background: var(--accent-2); transform: translateY(-1px); box-shadow: 0 0 34px 2px rgba(255,140,66,.32); }
+  .btn-ghost { background: transparent; color: var(--text); border-color: var(--faint-2); }
+  .btn-ghost:hover { border-color: var(--line); background: rgba(204,220,245,.04); }
+
+  /* reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+
+  /* ── nav ── */
+  .nav {
+    position: fixed; z-index: 50; inset: 0 0 auto 0; height: 68px;
+    display: flex; align-items: center; transition: background .4s, border-color .4s, backdrop-filter .4s;
+    border-bottom: 1px solid transparent;
+  }
+  .nav.scrolled { background: rgba(3,10,20,.78); border-bottom-color: var(--faint); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .nav .wrap { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: inline-flex; align-items: center; gap: 13px; text-decoration: none; }
+  .brand svg { height: 30px; width: auto; overflow: visible; }
+  .brand span { font-family: var(--brand); font-size: 0.95rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text); }
+  .nav ul { list-style: none; display: flex; gap: var(--s4); }
+  .nav ul a {
+    font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.24em; text-transform: uppercase; text-decoration: none;
+    color: var(--muted); transition: color .3s; position: relative; padding: 6px 0;
+  }
+  .nav ul a:hover, .nav ul a.active { color: var(--text); }
+  .nav ul a.active::after { content: ''; position: absolute; left: 0; right: .24em; bottom: 0; height: 1px; background: var(--accent); }
+  .nav-toggle { display: none; background: none; border: 0; width: 40px; height: 40px; cursor: pointer; position: relative; }
+  .nav-toggle i { position: absolute; left: 10px; right: 10px; height: 1px; background: var(--text); transition: transform .35s, top .35s, opacity .35s; }
+  .nav-toggle i:nth-child(1) { top: 15px; } .nav-toggle i:nth-child(2) { top: 20px; } .nav-toggle i:nth-child(3) { top: 25px; }
+  .nav.open .nav-toggle i:nth-child(1) { top: 20px; transform: rotate(45deg); }
+  .nav.open .nav-toggle i:nth-child(2) { opacity: 0; }
+  .nav.open .nav-toggle i:nth-child(3) { top: 20px; transform: rotate(-45deg); }
+  @media (max-width: 860px) {
+    .nav-toggle { display: block; }
+    .nav ul {
+      position: fixed; inset: 68px 0 auto 0; flex-direction: column; gap: 0; padding: var(--s3) var(--s3) var(--s4);
+      background: rgba(3,10,20,.96); border-bottom: 1px solid var(--faint); backdrop-filter: blur(10px);
+      transform: translateY(-8px); opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s;
+    }
+    .nav.open ul { opacity: 1; transform: none; pointer-events: auto; }
+    .nav ul a { display: block; padding: var(--s2) 0; font-size: .74rem; }
+    .nav.open { background: rgba(3,10,20,.96); }
+  }
+
+  /* ── hero ── */
+  .hero { position: relative; min-height: 100svh; display: flex; align-items: center; overflow: hidden; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero .veil { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(3,10,20,.92) 0, rgba(3,10,20,.75) 45%, rgba(3,10,20,.2) 100%),
+                linear-gradient(to bottom, transparent 70%, var(--bg) 100%); }
+  .hero .wrap { position: relative; z-index: 2; text-align: center; padding-top: 68px; }
+  .hero .label { display: inline-block; margin-bottom: var(--s4); color: var(--muted); }
+  .hero .label i { font-style: normal; color: var(--accent); margin: 0 .6em; }
+  .quote {
+    font-family: var(--sans); font-weight: 300; font-size: clamp(1.35rem, 3vw, 2.25rem); line-height: 1.45;
+    max-width: 30em; margin: 0 auto; color: var(--text); letter-spacing: -0.005em;
+  }
+  .quote::before, .quote::after { color: var(--accent); font-family: var(--brand); }
+  .quote::before { content: '“'; margin-right: .08em; } .quote::after { content: '”'; margin-left: .04em; }
+  .attrib { margin-top: var(--s4); font-family: var(--mono); font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  .hero .ctas { margin-top: var(--s5); display: flex; gap: var(--s2); justify-content: center; flex-wrap: wrap; }
+  .scroll-cue { position: absolute; z-index: 2; left: 50%; bottom: var(--s4); transform: translateX(-50%);
+    font-family: var(--mono); font-size: .6rem; letter-spacing: .3em; color: var(--muted); text-transform: uppercase; text-decoration: none;
+    display: flex; flex-direction: column; align-items: center; gap: var(--s2); }
+  .scroll-cue span { width: 1px; height: 34px; background: linear-gradient(var(--line), transparent); animation: cue 2.4s ease-in-out infinite; transform-origin: top; }
+  @keyframes cue { 0%,100% { transform: scaleY(.3); opacity: .3 } 50% { transform: scaleY(1); opacity: 1 } }
+
+  /* ── sections ── */
+  section.block { padding: var(--s6) 0; }
+  phi-break { display: block; width: 100%; height: 200px; margin: calc(var(--s5) * -1) 0; pointer-events: none; }
+  phi-break canvas { width: 100%; height: 100%; display: block; }
+  @media (max-width: 640px) { phi-break { height: 160px; } }
+
+  /* mission */
+  .mission { display: grid; grid-template-columns: 1.618fr 1fr; gap: var(--s5); align-items: center; }
+  @media (max-width: 900px) { .mission { grid-template-columns: 1fr; } .mission .emblem { order: -1; max-width: 320px; margin: 0 auto; width: 100%; } .mission .emblem phi-divider { height: 240px !important; } }
+  .pillars { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin-top: var(--s5); }
+  @media (max-width: 640px) { .pillars { grid-template-columns: 1fr; } }
+  .pillars li { padding: var(--s3); background: var(--panel); border: 1px solid var(--faint); border-radius: 3px; transition: border-color .4s; }
+  .pillars li:hover { border-color: var(--faint-2); }
+  .pillars h3 { font-family: var(--mono); font-weight: 400; font-size: .68rem; letter-spacing: .26em; text-transform: uppercase; color: var(--text); margin-bottom: var(--s1); }
+  .pillars h3 i { font-style: normal; color: var(--accent); margin-right: .7em; }
+  .pillars p { color: var(--muted); font-size: .95rem; }
+  .emblem phi-divider { margin: 0; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: var(--s6); border-top: 1px solid var(--faint); border-bottom: 1px solid var(--faint); }
+  .stats div { padding: var(--s4) var(--s3); text-align: center; }
+  .stats div + div { border-left: 1px solid var(--faint); }
+  .stats b { display: block; font-family: var(--brand); font-weight: 300; font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.1; color: var(--text); }
+  .stats span { font-family: var(--mono); font-size: .62rem; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+  @media (max-width: 640px) { .stats { grid-template-columns: 1fr 1fr; } .stats div:nth-child(3) { border-left: 0; } .stats div:nth-child(n+3) { border-top: 1px solid var(--faint); } }
+
+  /* projects */
+  .projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); margin-top: var(--s5); }
+  @media (max-width: 980px) { .projects { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .projects { grid-template-columns: 1fr; } }
+  .card {
+    position: relative; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4) var(--s4) var(--s3);
+    background: var(--panel); border: 1px solid var(--faint); border-radius: 3px; overflow: hidden;
+    transition: border-color .4s, transform .4s, background .4s;
+  }
+  .card:hover { border-color: rgba(255,140,66,.35); transform: translateY(-2px); background: var(--panel-2); }
+  .card.featured { grid-column: span 2; }
+  @media (max-width: 640px) { .card.featured { grid-column: auto; } }
+  .card .cat { font-family: var(--mono); font-size: .62rem; letter-spacing: .24em; text-transform: uppercase; color: var(--accent); }
+  .card h3 { font-family: var(--sans); font-weight: 400; font-size: 1.15rem; line-height: 1.4; color: var(--text); }
+  .card.featured h3 { font-size: clamp(1.3rem, 2.2vw, 1.6rem); max-width: 26ch; }
+  .card p { color: var(--muted); font-size: .95rem; flex: 1; }
+  .card.featured p { max-width: 62ch; }
+  .card .meta { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--faint); margin-top: var(--s1); }
+  .status { display: inline-flex; align-items: center; gap: .7em; font-family: var(--mono); font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .status i { width: 7px; height: 7px; border-radius: 50%; }
+  .status.active i { background: var(--accent); box-shadow: 0 0 8px 1px rgba(255,140,66,.6); }
+  .status.dev i { background: var(--line); opacity: .8; }
+  .status.concept i { border: 1px solid var(--muted); }
+  .card .go { font-family: var(--mono); font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text); text-decoration: none; white-space: nowrap; }
+  .card .go:hover { color: var(--accent); }
+  .card .mark-bg { position: absolute; right: -30px; top: -20px; height: 220px; width: auto; opacity: .07; pointer-events: none; }
+
+  /* get involved */
+  .involve { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); margin-top: var(--s5); }
+  @media (max-width: 900px) { .involve { grid-template-columns: 1fr; } }
+  .involve article { padding: var(--s4); background: var(--panel); border: 1px solid var(--faint); border-radius: 3px; display: flex; flex-direction: column; gap: var(--s2); align-items: flex-start; }
+  .involve svg { width: 44px; height: 44px; margin-bottom: var(--s1); }
+  .involve h3 { font-family: var(--brand); font-weight: 400; text-transform: uppercase; letter-spacing: .12em; font-size: 1rem; }
+  .involve p { color: var(--muted); font-size: .95rem; flex: 1; margin-bottom: var(--s2); }
+
+  /* contact */
+  .contact { display: grid; grid-template-columns: 1fr 1.618fr; gap: var(--s5); margin-top: var(--s5); }
+  @media (max-width: 900px) { .contact { grid-template-columns: 1fr; } }
+  .panel { padding: var(--s4); background: var(--panel); border: 1px solid var(--faint); border-radius: 3px; }
+  .panel h3 { font-family: var(--brand); font-weight: 400; text-transform: uppercase; letter-spacing: .12em; font-size: 1rem; margin-bottom: var(--s1); }
+  .panel p { color: var(--muted); font-size: .95rem; }
+  .inline-form { display: flex; gap: var(--s1); margin-top: var(--s3); }
+  @media (max-width: 420px) { .inline-form { flex-direction: column; } }
+  .side > * + * { margin-top: var(--s3); }
+  .info p { color: var(--muted); font-size: .95rem; }
+  .info p + p { margin-top: var(--s1); }
+  .info a { color: var(--text); text-decoration-color: rgba(255,140,66,.5); text-underline-offset: 3px; }
+  .info a:hover { color: var(--accent); }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-family: var(--mono); font-size: .6rem; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+  input, select, textarea {
+    width: 100%; font: inherit; font-weight: 300; font-size: .98rem; color: var(--text);
+    background: rgba(3,10,20,.6); border: 1px solid var(--faint-2); border-radius: 2px; padding: .8rem .9rem;
+    transition: border-color .3s, background .3s;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); background: rgba(3,10,20,.9); }
+  select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 52%, calc(100% - 13px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+  select option { background: var(--panel); }
+  textarea { min-height: 144px; resize: vertical; }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+  .form .full { grid-column: 1 / -1; }
+  @media (max-width: 640px) { .form { grid-template-columns: 1fr; } }
+  .form .row { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+  .hint { font-family: var(--mono); font-size: .6rem; letter-spacing: .14em; color: var(--muted); }
+
+  /* footer */
+  body > footer { padding: var(--s6) 0 var(--s5); border-top: 1px solid var(--faint); margin-top: var(--s5); }
+  body > footer .wrap { display: flex; flex-direction: column; align-items: center; gap: var(--s3); text-align: center; }
+  body > footer .brand svg { height: 40px; }
+  body > footer p { font-family: var(--mono); font-size: .62rem; letter-spacing: .16em; color: var(--muted); }
+  body > footer p a { color: var(--muted); text-decoration: none; } body > footer p a:hover { color: var(--text); }
+  .phi { color: var(--muted); opacity: .6; }
+</style>
+</head>
+<body>
+
+<!-- ═════════ NAV ═════════ -->
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Resource Lab — top of page"><svg class="mark" viewBox="-0.36 -0.04 0.72 1.08" aria-hidden="true"></svg><span>Resource Lab</span></a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><i></i><i></i><i></i></button>
+    <nav aria-label="Main">
+      <ul id="navLinks">
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#involved">Get Involved</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<!-- ═════════ HERO ═════════ -->
+<section class="hero" aria-label="Introduction">
+  <canvas id="heroField" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="label reveal"><i>✦</i>Experimental hub for the Resource Based Economy<i>✦</i></p>
+    <blockquote class="reveal">
+      <p class="quote">The Earth is abundant with plentiful resources. Our practice of rationing resources through monetary methods is irrelevant and counter-productive to our survival.</p>
+      <p class="attrib">— Jacque Fresco</p>
+    </blockquote>
+    <div class="ctas reveal">
+      <a class="btn btn-primary" href="#projects">Explore projects</a>
+      <a class="btn btn-ghost" href="#about">Our mission</a>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#about" aria-label="Scroll to mission"><span></span>Scroll</a>
+</section>
+
+<!-- ═════════ 01 MISSION ═════════ -->
+<section class="block" id="about">
+  <div class="wrap">
+    <div class="mission">
+      <div>
+        <p class="label reveal"><span class="n">01</span>Mission</p>
+        <h2 class="title reveal">A laboratory for a <span style="white-space:nowrap">post-scarcity</span> world</h2>
+        <p class="intro reveal">Resource Lab is an experimental hub dedicated to prototyping and launching initiatives that advance the principles of a Resource Based Economy — a society in which science, technology, and genuine human values guide the stewardship of Earth's resources for the benefit of all life.</p>
+        <ul class="pillars">
+          <li class="reveal"><h3><i>✦</i>Beyond Money</h3><p>Exploring systems where access to resources is decoupled from profit and speculation.</p></li>
+          <li class="reveal"><h3><i>✦</i>Technology in Service</h3><p>Applying science and automation to eliminate drudgery and expand human potential.</p></li>
+          <li class="reveal"><h3><i>✦</i>Systems Thinking</h3><p>Designing holistic solutions that account for ecological, social, and civilisational complexity.</p></li>
+          <li class="reveal"><h3><i>✦</i>Open Collaboration</h3><p>Building openly, sharing freely, and inviting global participation.</p></li>
+        </ul>
+      </div>
+      <div class="emblem reveal" aria-hidden="true"><phi-divider ticks="off" height="420" speed="9"></phi-divider></div>
+    </div>
+
+    <div class="stats reveal">
+      <div><b>8</b><span>Active projects</span></div>
+      <div><b>12</b><span>Collaborators</span></div>
+      <div><b>4</b><span>Focus areas</span></div>
+      <div><b>∞</b><span>Resources available</span></div>
+    </div>
+  </div>
+</section>
+
+<phi-break shape="gnomon"></phi-break>
+
+<!-- ═════════ 02 PROJECTS ═════════ -->
+<section class="block" id="projects">
+  <div class="wrap">
+    <p class="label reveal"><span class="n">02</span>Projects</p>
+    <h2 class="title reveal">Initiatives in motion</h2>
+    <p class="intro reveal">Each project at Resource Lab is a live experiment — a step toward demonstrating that a more rational, abundant, and equitable world is not just possible, but achievable now.</p>
+
+    <div class="projects">
+      <article class="card featured reveal">
+        <svg class="mark-bg" viewBox="-0.36 -0.04 0.72 1.08" aria-hidden="true" data-mark></svg>
+        <span class="cat">Education &amp; Awareness</span>
+        <h3>The RBE Atlas — A Living Encyclopedia of Post-Scarcity Ideas</h3>
+        <p>An open, collaboratively maintained knowledge base mapping the ideas, thinkers, technologies, and case studies that underpin a Resource Based Economy. Designed to be the definitive entry point for anyone curious about alternatives to the monetary system — from students and researchers to policymakers and activists. Built on open-source wiki infrastructure with structured data layers and multilingual support.</p>
+        <div class="meta"><span class="status active"><i></i>Active · Phase II</span></div>
+      </article>
+
+      <article class="card reveal">
+        <span class="cat">Education &amp; Play</span>
+        <h3>Find Vej Hjem — Nørrebro Explorer</h3>
+        <p>A walk-around browser game of Nørrebro, Copenhagen. Kids pick a character, explore an accurate papercraft map of the neighbourhood, and learn to find their way home. Danish first, built in the open.</p>
+        <div class="meta"><span class="status dev"><i></i>In Development</span><a class="go" href="https://github.com/resourcelab/norrebro-explorer" target="_blank" rel="noopener">GitHub ↗</a></div>
+      </article>
+
+      <article class="card reveal">
+        <span class="cat">Community Tools</span>
+        <h3>CommonPool — Local Resource Sharing Network</h3>
+        <p>A peer-to-peer platform enabling communities to map, share, and coordinate access to physical resources — tools, land, skills, and space — without monetary exchange. Piloting in Copenhagen with 3 neighbourhoods.</p>
+        <div class="meta"><span class="status active"><i></i>Active · Pilot</span></div>
+      </article>
+
+      <article class="card reveal">
+        <span class="cat">Sustainability</span>
+        <h3>EcoBalance — Regenerative Land Stewardship Model</h3>
+        <p>A systems model for calculating the ecological carrying capacity of a region and aligning human activity within those thresholds. Open data, open methodology, available for any municipality to adopt.</p>
+        <div class="meta"><span class="status dev"><i></i>In Development</span></div>
+      </article>
+
+      <!-- TODO(Izzy): category, description and status for Grølejr / GroCamp -->
+      <article class="card reveal">
+        <span class="cat">Community &amp; Land</span>
+        <h3>Grølejr / GroCamp</h3>
+        <p>Details coming soon.</p>
+        <div class="meta"><span class="status concept"><i></i>Concept Stage</span></div>
+      </article>
+
+      <article class="card reveal">
+        <span class="cat">Education &amp; Awareness</span>
+        <h3>Future Forward — Free RBE Curriculum for Schools</h3>
+        <p>A modular, age-adapted curriculum introducing systems thinking, ecological literacy, and the principles of a Resource Based Economy to students aged 12–18. Freely licensed for any educator worldwide.</p>
+        <div class="meta"><span class="status active"><i></i>Active · v1.2</span></div>
+      </article>
+
+      <article class="card reveal">
+        <span class="cat">Building</span>
+        <h3>Circular Habitat — Open-Source Modular Housing Designs</h3>
+        <p>A library of Fresco-inspired architectural designs for sustainable, modular, and resource-efficient dwellings. All plans are freely downloadable and adaptable for community self-build projects.</p>
+        <div class="meta"><span class="status dev"><i></i>In Development</span></div>
+      </article>
+
+      <article class="card reveal">
+        <span class="cat">Community Tools</span>
+        <h3>NeedsMet — Community Needs &amp; Abundance Dashboard</h3>
+        <p>A real-time dashboard for communities to surface unmet needs and available surpluses — connecting people with food, materials, skills, and time through a needs-first, rather than market-first, logic.</p>
+        <div class="meta"><span class="status concept"><i></i>Concept Stage</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<phi-break shape="pentagram"></phi-break>
+
+<!-- ═════════ 03 GET INVOLVED ═════════ -->
+<section class="block" id="involved">
+  <div class="wrap">
+    <p class="label reveal"><span class="n">03</span>Participation</p>
+    <h2 class="title reveal">Shape the experiment</h2>
+    <p class="intro reveal">Resource Lab thrives on open collaboration. Whether you contribute code, research, creative work, or simply spread the word — every contribution advances the mission.</p>
+    <div class="involve">
+      <article class="reveal">
+        <svg viewBox="0 0 44 44" fill="none" stroke="#ccdcf5" stroke-width="1" aria-hidden="true"><circle cx="19" cy="19" r="11"/><path d="M27 27l10 10"/><path d="M13 22l4-5 4 3 5-7" stroke="#ff8c42"/></svg>
+        <h3>Contribute research</h3>
+        <p>Help build the evidence base. Contribute studies, data, or analysis that strengthens the case for resource-based alternatives.</p>
+        <a class="btn btn-ghost" href="#contact" data-reason="Contribute research or content">Get in touch</a>
+      </article>
+      <article class="reveal">
+        <svg viewBox="0 0 44 44" fill="none" stroke="#ccdcf5" stroke-width="1" aria-hidden="true"><path d="M15 13L5 22l10 9M29 13l10 9-10 9"/><path d="M25 9l-6 26" stroke="#ff8c42"/></svg>
+        <h3>Build &amp; code</h3>
+        <p>All Resource Lab tools are open source. Join a project, raise issues, or propose entirely new tools that serve the mission.</p>
+        <a class="btn btn-ghost" href="https://github.com/resourcelab" target="_blank" rel="noopener">View on GitHub ↗</a>
+      </article>
+      <article class="reveal">
+        <svg viewBox="0 0 44 44" fill="none" stroke="#ccdcf5" stroke-width="1" aria-hidden="true"><circle cx="22" cy="10" r="4"/><circle cx="9" cy="33" r="4"/><circle cx="35" cy="33" r="4"/><path d="M20 14L11 29M24 14l9 15M13 33h18"/><circle cx="22" cy="25" r="1.6" fill="#ff8c42" stroke="none"/></svg>
+        <h3>Join the community</h3>
+        <p>Connect with a global network of thinkers, makers, and advocates working toward a post-scarcity future. Share ideas, find collaborators.</p>
+        <a class="btn btn-ghost" href="#contact" data-reason="Collaborate on a project">Join us</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<phi-break shape="rings"></phi-break>
+
+<!-- ═════════ 05 CONTACT ═════════ -->
+<section class="block" id="contact">
+  <div class="wrap">
+    <p class="label reveal"><span class="n">04</span>Connect</p>
+    <h2 class="title reveal">Start a conversation</h2>
+    <div class="contact">
+      <div class="side">
+        <div class="panel reveal">
+          <h3>Stay in the loop</h3>
+          <p>Receive updates on new projects, collaborator calls, and developments in the RBE space. No noise — only signal.</p>
+          <form class="inline-form" id="newsletter">
+            <label class="sr-only" for="nlEmail">Email address</label>
+            <input id="nlEmail" type="email" placeholder="your@email.com" required autocomplete="email" />
+            <button class="btn btn-primary" type="submit">Subscribe</button>
+          </form>
+        </div>
+        <div class="info reveal">
+          <p>Resource Lab is an open initiative. Reach out to collaborate, share ideas, or ask questions about our work.</p>
+          <p>Email: <a href="mailto:kontakt@resourcelab.dk">kontakt@resourcelab.dk</a></p>
+          <p>Based in Copenhagen, Denmark — working globally.</p>
+          <p><a href="https://github.com/resourcelab" target="_blank" rel="noopener">GitHub ↗</a></p>
+        </div>
+      </div>
+
+      <form class="panel form reveal" id="contactForm">
+        <div class="field"><label for="cName">Your name</label><input id="cName" name="name" required autocomplete="name" /></div>
+        <div class="field"><label for="cEmail">Email address</label><input id="cEmail" name="email" type="email" required autocomplete="email" /></div>
+        <div class="field full"><label for="cReason">I want to…</label>
+          <select id="cReason" name="reason" required>
+            <option value="" disabled selected>Select a reason</option>
+            <option>Collaborate on a project</option>
+            <option>Contribute research or content</option>
+            <option>Learn more about Resource Lab</option>
+            <option>Propose a new initiative</option>
+            <option>Something else</option>
+          </select>
+        </div>
+        <div class="field full"><label for="cMsg">Message</label><textarea id="cMsg" name="message" required></textarea></div>
+        <div class="full row"><button class="btn btn-primary" type="submit">Send message</button><span class="hint">Opens your email app, ready to send</span></div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Back to top"><svg class="mark" viewBox="-0.36 -0.04 0.72 1.08" aria-hidden="true"></svg><span>Resource Lab</span></a>
+    <p>© 2026 Resource Lab · <a href="mailto:kontakt@resourcelab.dk">kontakt@resourcelab.dk</a> · Free source · Built with intention</p>
+    <p>Inspired by the life and work of Jacque Fresco (1916–2017) <span class="phi">· φ = 1.6180339887…</span></p>
+  </div>
+</footer>
+
+<script>
+/*!
+ * <phi-divider> — Resource Lab golden-ratio section break
+ *
+ * A looping canvas animation built from the logo's own geometry: a golden
+ * triangle (36° apex) subdivided recursively. Every subdivision is the same
+ * triangle scaled by 1/φ and rotated, so zooming in by exactly φ lands on the
+ * starting frame again — the loop is seamless by construction.
+ *
+ * Usage:
+ *   <script src="phi-divider.js" defer><\/script>
+ *   <phi-divider></phi-divider>                      default: "zoom"
+ *   <phi-divider variant="frieze"></phi-divider>     band of triangles
+ *
+ * Attributes (all optional):
+ *   variant   "zoom" | "frieze"            default "zoom"
+ *   height    px height of the band        default 200 (zoom) / 120 (frieze)
+ *   speed     seconds per φ-step           default 7 (zoom) / 5 (frieze)
+ *   ticks     "off" hides the φ-ruler lines beside the zoom emblem
+ *
+ * Colours come from CSS custom properties, falling back to the site palette:
+ *   --phi-line   (default #ccdcf5)   line work
+ *   --phi-accent (default #ff8c42)   spiral + focal point
+ *
+ * Respects prefers-reduced-motion (draws one still frame) and only animates
+ * while on screen.
+ */
+(() => {
+  const PHI = (1 + Math.sqrt(5)) / 2;
+  const S = Math.tan(Math.PI / 10); // half-base / height of a golden triangle (tan 18°)
+
+  // ── complex helpers ([re, im]) ──
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+  const div = (a, b) => {
+    const d = b[0] * b[0] + b[1] * b[1];
+    return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
+  };
+  const cpow = (a, u) => {
+    const r = Math.pow(Math.hypot(a[0], a[1]), u), th = Math.atan2(a[1], a[0]) * u;
+    return [r * Math.cos(th), r * Math.sin(th)];
+  };
+
+  // Unit golden triangle, y pointing down: apex A on top, base B (left) – C (right).
+  const A = [0, 0], B = [-S, 1], Cc = [S, 1];
+  // Spiral similarity f with f(A)=B, f(B)=C, f(C)=D … (scale 1/φ, rotation 108°)
+  const a = div(sub(Cc, B), sub(B, A));
+  const O = div(sub(B, mul(a, A)), sub([1, 0], a)); // fixed point — the "eye"
+  const AO = sub(A, O);
+  // P(u): continuous spiral through every vertex; P(0)=A, P(1)=B, P(2)=C, P(3)=D …
+  const P = (u) => { const w = mul(AO, cpow(a, u)); return [O[0] + w[0], O[1] + w[1]]; };
+  const SCALE = (u) => Math.pow(PHI, -u); // size of the triangle whose apex is P(u)
+
+  const smooth = (e0, e1, x) => {
+    const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  const reduceMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // ── one shared animation loop for every divider on the page ──
+  const live = new Set();
+  let raf = 0;
+  const tick = (now) => {
+    raf = 0;
+    for (const el of live) el._draw(now / 1000);
+    if (live.size && !(reduceMotion && reduceMotion.matches)) raf = requestAnimationFrame(tick);
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
+  class PhiDivider extends HTMLElement {
+    connectedCallback() {
+      if (this._canvas) return;
+      this.setAttribute('aria-hidden', 'true');
+      this.style.display = 'block';
+      this.style.position = 'relative';
+      this.style.width = '100%';
+      this.style.pointerEvents = 'none';
+      this._variant = this.getAttribute('variant') === 'frieze' ? 'frieze' : 'zoom';
+      const h = parseFloat(this.getAttribute('height')) ||
+        (this._variant === 'frieze' ? 120 : 200);
+      this.style.height = h + 'px';
+      this._speed = parseFloat(this.getAttribute('speed')) ||
+        (this._variant === 'frieze' ? 5 : 7);
+      this._ticks = this.getAttribute('ticks') !== 'off';
+
+      const c = document.createElement('canvas');
+      c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
+      this.appendChild(c);
+      this._canvas = c;
+      this._ctx = c.getContext('2d');
+
+      this._ro = new ResizeObserver(() => this._resize());
+      this._ro.observe(this);
+      this._io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) { live.add(this); kick(); } else live.delete(this);
+        }
+      }, { rootMargin: '100px' });
+      this._io.observe(this);
+      this._resize();
+    }
+
+    disconnectedCallback() {
+      live.delete(this);
+      this._ro && this._ro.disconnect();
+      this._io && this._io.disconnect();
+    }
+
+    _resize() {
+      const r = this.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this._w = r.width; this._h = r.height;
+      this._canvas.width = Math.round(r.width * dpr);
+      this._canvas.height = Math.round(r.height * dpr);
+      this._ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cs = getComputedStyle(this);
+      this._line = cs.getPropertyValue('--phi-line').trim() || '#ccdcf5';
+      this._accent = cs.getPropertyValue('--phi-accent').trim() || '#ff8c42';
+      this._draw(performance.now() / 1000);
+    }
+
+    _draw(seconds) {
+      if (!this._w) return;
+      const still = reduceMotion && reduceMotion.matches;
+      const t = still ? 0.38 : seconds / this._speed; // in φ-steps
+      const ctx = this._ctx;
+      ctx.clearRect(0, 0, this._w, this._h);
+      if (this._variant === 'frieze') this._frieze(ctx, t);
+      else this._zoom(ctx, t);
+    }
+
+    // ───────────────── variant: zoom ─────────────────
+    _zoom(ctx, t) {
+      const W = this._w, H = this._h;
+      const eh = H * 0.78;                     // emblem height
+      const ox = W / 2, oy = (H - eh) / 2;     // apex position
+      const X = (p) => ox + p[0] * eh, Y = (p) => oy + p[1] * eh;
+      const f = t - Math.floor(t);             // only the fractional part matters
+      const baseY = oy + eh;
+      const line = this._line, accent = this._accent;
+
+      // φ-ruler: ticks flow outward from the emblem, spaced in powers of φ
+      if (this._ticks) {
+        const gap = S * eh + 18;
+        const L = W / 2 - gap - 8;
+        if (L > 40) {
+          for (const side of [-1, 1]) {
+            const g = ctx.createLinearGradient(ox + side * gap, 0, ox + side * (W / 2), 0);
+            g.addColorStop(0, line); g.addColorStop(1, 'transparent');
+            ctx.globalAlpha = 0.35;
+            ctx.strokeStyle = g; ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(ox + side * gap, baseY + 0.5);
+            ctx.lineTo(ox + side * (W / 2), baseY + 0.5);
+            ctx.stroke();
+            for (let k = -2; k < 18; k++) {
+              const q = Math.pow(PHI, -(k - f));      // 1 → far edge, →0 at the emblem
+              const d = gap + L * q;
+              const spacing = L * q * (1 - 1 / PHI);
+              const alpha = smooth(1.5, 10, spacing) * (1 - smooth(0.55, 1.0, q));
+              if (alpha <= 0.01) continue;
+              const x = ox + side * d;
+              const th = 3 + 26 * Math.sqrt(q);
+              ctx.globalAlpha = 0.55 * alpha;
+              ctx.strokeStyle = line;
+              ctx.beginPath(); ctx.moveTo(x, baseY); ctx.lineTo(x, baseY - th); ctx.stroke();
+              ctx.globalAlpha = 0.8 * alpha;
+              ctx.fillStyle = (k % 3 === 0) ? accent : line;
+              ctx.beginPath(); ctx.arc(x, baseY - th, 1.4, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+      }
+
+      // Emblem interior, clipped to the fixed outer triangle
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(X(A), Y(A)); ctx.lineTo(X(B), Y(B)); ctx.lineTo(X(Cc), Y(Cc)); ctx.closePath();
+      ctx.clip();
+
+      // Subdivision lines: segments P(j)→P(j+2) cover the whole structure.
+      ctx.strokeStyle = line;
+      ctx.lineCap = 'round';
+      for (let j = -3; j < 22; j++) {
+        const u = j - f;
+        const p = P(u), q = P(u + 2);
+        const len = Math.hypot(q[0] - p[0], q[1] - p[1]) * eh;
+        const alpha = smooth(1.5, 14, len);
+        if (alpha <= 0.01) continue;
+        ctx.globalAlpha = 0.75 * alpha;
+        ctx.lineWidth = Math.min(1.4, 0.5 + len / 120);
+        ctx.beginPath(); ctx.moveTo(X(p), Y(p)); ctx.lineTo(X(q), Y(q)); ctx.stroke();
+      }
+
+      // Golden spiral (log spiral through every vertex), glow + core
+      const drawSpiral = (width, strength) => {
+        ctx.lineWidth = width;
+        ctx.strokeStyle = accent;
+        const step = 0.04;
+        let prev = P(0.3);
+        for (let v = 0.3 + step; v < 12; v += step) {
+          const cur = P(v);
+          const alpha = smooth(0.3, 1.6, v) * (1 - smooth(7, 11.5, v));
+          ctx.globalAlpha = strength * alpha;
+          ctx.beginPath(); ctx.moveTo(X(prev), Y(prev)); ctx.lineTo(X(cur), Y(cur)); ctx.stroke();
+          prev = cur;
+        }
+      };
+      drawSpiral(4, 0.12);
+      drawSpiral(1.2, 0.9);
+
+      // Vertex nodes riding outward along the spiral
+      for (let j = 0; j < 14; j++) {
+        const u = j - f;
+        if (u < 0.05) continue;
+        const p = P(u);
+        const sz = SCALE(u);
+        const alpha = smooth(0.05, 0.9, u) * (1 - smooth(6, 10, u));
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = j % 2 ? line : accent;
+        ctx.beginPath(); ctx.arc(X(p), Y(p), Math.max(0.6, 2.6 * Math.sqrt(sz)), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      // The eye — the fixed point everything spirals toward
+      const breathe = 0.5 + 0.5 * Math.sin(t * Math.PI * 2);
+      const ex = X(O), ey = Y(O);
+      const rg = ctx.createRadialGradient(ex, ey, 0, ex, ey, 10 + 4 * breathe);
+      rg.addColorStop(0, accent); rg.addColorStop(1, 'transparent');
+      ctx.globalAlpha = 0.35 + 0.25 * breathe;
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(ex, ey, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(ex, ey, 1.3, 0, Math.PI * 2); ctx.fill();
+
+      // Fixed outer frame (the logo silhouette)
+      ctx.globalAlpha = 0.95;
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1.5;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(X(A), Y(A)); ctx.lineTo(X(B), Y(B)); ctx.lineTo(X(Cc), Y(Cc)); ctx.closePath();
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // ───────────────── variant: frieze ─────────────────
+    _frieze(ctx, t) {
+      const W = this._w, H = this._h;
+      const th = H * 0.8;                 // triangle height
+      const top = (H - th) / 2;
+      const half = S * th;                // half base in px
+      const period = 2 * half;            // one up + one down triangle
+      const scroll = t * period * 0.5;    // drift half a period per φ-step
+      const line = this._line, accent = this._accent;
+
+      const first = Math.floor((scroll - half * 2) / half);
+      const last = Math.ceil((scroll + W + half * 2) / half);
+
+      for (let w = first; w <= last; w++) {
+        const up = (w % 2 + 2) % 2 === 0;
+        const cx = w * half - scroll;
+        // map unit coords → screen; down triangles are the up one rotated 180°
+        const X = (p) => cx + (up ? p[0] : -p[0]) * th;
+        const Y = (p) => top + (up ? p[1] : 1 - p[1]) * th;
+
+        // outline
+        ctx.globalAlpha = 0.5;
+        ctx.strokeStyle = line; ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(X(A), Y(A)); ctx.lineTo(X(B), Y(B)); ctx.lineTo(X(Cc), Y(Cc)); ctx.closePath();
+        ctx.stroke();
+
+        // subdivisions
+        for (let j = 0; j < 12; j++) {
+          const p = P(j), q = P(j + 2);
+          const len = Math.hypot(q[0] - p[0], q[1] - p[1]) * th;
+          const alpha = smooth(1.5, 10, len);
+          if (alpha <= 0.01) continue;
+          ctx.globalAlpha = 0.28 * alpha;
+          ctx.beginPath(); ctx.moveTo(X(p), Y(p)); ctx.lineTo(X(q), Y(q)); ctx.stroke();
+        }
+
+        // spiral with a travelling pulse; phase tied to world index → seamless wave
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(X(A), Y(A)); ctx.lineTo(X(B), Y(B)); ctx.lineTo(X(Cc), Y(Cc)); ctx.closePath();
+        ctx.clip();
+        const phase = ((t * 0.9 + w * 0.11) % 1 + 1) % 1;
+        const centre = 1 + phase * 7;
+        ctx.strokeStyle = accent;
+        const step = 0.05;
+        let prev = P(1.2);
+        for (let v = 1.2 + step; v < 10; v += step) {
+          const cur = P(v);
+          const fade = smooth(1.2, 2.2, v) * (1 - smooth(7, 10, v));
+          const pulse = Math.exp(-Math.pow((v - centre) / 0.55, 2));
+          ctx.globalAlpha = fade * (0.14 + 0.86 * pulse);
+          ctx.lineWidth = 1 + 1.2 * pulse;
+          ctx.beginPath(); ctx.moveTo(X(prev), Y(prev)); ctx.lineTo(X(cur), Y(cur)); ctx.stroke();
+          prev = cur;
+        }
+        ctx.restore();
+      }
+
+      // fade both ends of the band
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'destination-in';
+      const g = ctx.createLinearGradient(0, 0, W, 0);
+      const e = Math.min(0.25, 160 / Math.max(W, 1));
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(e, 'rgba(0,0,0,1)');
+      g.addColorStop(1 - e, 'rgba(0,0,0,1)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  if (!customElements.get('phi-divider')) customElements.define('phi-divider', PhiDivider);
+  if (reduceMotion && reduceMotion.addEventListener) {
+    reduceMotion.addEventListener('change', kick);
+  }
+})();
+
+</script>
+<script>
+/* <phi-break shape="gnomon|pentagram|rings"> — a quiet section break.
+   One golden-ratio form keeps expanding outward from a glowing point and
+   dissolves at the edges. Each step is exactly ×φ (or ×φ²), so the loop is seamless. */
+(() => {
+  const PHI = (1 + Math.sqrt(5)) / 2, TAU = Math.PI * 2, GA = TAU * (1 - 1 / PHI);
+  const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const LINE = '204,220,245', ACCENT = '255,140,66';
+
+  // logo triangle spiral (for "gnomon")
+  const S = Math.tan(Math.PI / 10);
+  const cm = (a, b) => [a[0]*b[0] - a[1]*b[1], a[0]*b[1] + a[1]*b[0]];
+  const cd = (a, b) => { const d = b[0]*b[0] + b[1]*b[1]; return [(a[0]*b[0] + a[1]*b[1]) / d, (a[1]*b[0] - a[0]*b[1]) / d]; };
+  const cs = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const cp = (a, u) => { const r = Math.pow(Math.hypot(a[0], a[1]), u), t = Math.atan2(a[1], a[0]) * u; return [r * Math.cos(t), r * Math.sin(t)]; };
+  const A = [0, 0], B = [-S, 1], C = [S, 1];
+  const ga = cd(cs(C, B), cs(B, A)), GO = cd(cs(B, cm(ga, A)), cs([1, 0], ga)), AO = cs(A, GO);
+  const GP = (u) => { const w = cm(AO, cp(ga, u)); return [w[0], w[1]]; };   // relative to the eye
+
+  const SHAPES = {
+    // nested golden triangles of the logo, growing ×φ and turning 108° per step
+    gnomon: { period: 9, draw(c, t, ln, dot) {
+      const f = t - Math.floor(t), U = c.H * 0.95;
+      for (let j = -4; j < 18; j++) {
+        const u = j - f, p = GP(u), q = GP(u + 2);
+        const x1 = c.cx + p[0] * U, y1 = c.cy + p[1] * U, x2 = c.cx + q[0] * U, y2 = c.cy + q[1] * U;
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        const a = smooth(2, 16, len) * (1 - smooth(c.H * 1.2, c.H * 3.2, len));
+        ln(x1, y1, x2, y2, 0.55 * a, LINE);
+        dot(x1, y1, Math.min(2, 0.5 + len / 120), 0.8 * a, LINE);
+      }
+      let pv = null;
+      for (let v = -4; v < 16; v += 0.04) {
+        const p = GP(v - f), x = c.cx + p[0] * U, y = c.cy + p[1] * U;
+        const r = Math.hypot(p[0], p[1]) * U;
+        const a = smooth(2, 12, r) * (1 - smooth(c.H * 0.6, c.H * 1.6, r));
+        if (pv) ln(pv[0], pv[1], x, y, 0.5 * a, ACCENT);
+        pv = [x, y];
+      }
+    } },
+    // pentagon + pentagram, nested at 1/φ² and turned 36°
+    pentagram: { period: 11, draw(c, t, ln, dot) {
+      const f = t - Math.floor(t), r0 = 3;
+      for (let k = 0; k < 9; k++) {
+        const s = k + f, r = r0 * Math.pow(PHI, 2 * s), rot = -Math.PI / 2 + s * Math.PI / 5;
+        const a = smooth(3, 14, r) * (1 - smooth(c.H * 0.7, c.W * 0.32, r));
+        if (a < 0.01) continue;
+        const pts = [];
+        for (let i = 0; i < 5; i++) pts.push([c.cx + r * Math.cos(rot + i * TAU / 5), c.cy + r * Math.sin(rot + i * TAU / 5)]);
+        for (let i = 0; i < 5; i++) {
+          const p = pts[i], q = pts[(i + 1) % 5], z = pts[(i + 2) % 5];
+          ln(p[0], p[1], q[0], q[1], 0.5 * a, LINE);
+          ln(p[0], p[1], z[0], z[1], 0.3 * a, LINE);
+          dot(p[0], p[1], Math.min(2, 0.6 + r / 150), 0.85 * a, LINE);
+        }
+      }
+    } },
+    // rings at powers of φ; one node per ring at the golden angle traces a golden spiral
+    rings: { period: 7, draw(c, t, ln, dot, arc) {
+      const f = t - Math.floor(t), r0 = 2;
+      for (let k = 0; k < 16; k++) {
+        const s = k + f, r = r0 * Math.pow(PHI, s);
+        const a = smooth(3, 16, r) * (1 - smooth(c.H * 0.8, c.W * 0.4, r));
+        const th = -Math.PI / 2 + s * GA;
+        const x = c.cx + r * Math.cos(th), y = c.cy + r * Math.sin(th);
+        if (a > 0.01) {
+          arc(c.cx, c.cy, r, 0.28 * a);
+          dot(x, y, Math.min(2.4, 0.8 + r / 120), a, k % 4 === 0 ? ACCENT : LINE);
+        }
+      }
+      // the golden spiral through the nodes, drawn as a smooth curve
+      let pv = null;
+      for (let s = f; s < 16; s += 0.04) {
+        const r = r0 * Math.pow(PHI, s), th = -Math.PI / 2 + s * GA;
+        const x = c.cx + r * Math.cos(th), y = c.cy + r * Math.sin(th);
+        const a = smooth(3, 16, r) * (1 - smooth(c.H * 0.8, c.W * 0.4, r));
+        if (pv) ln(pv[0], pv[1], x, y, 0.45 * a, ACCENT);
+        pv = [x, y];
+      }
+    } },
+  };
+
+  const live = new Set(); let raf = 0;
+  const tick = (now) => { raf = 0; for (const el of live) el.draw(now / 1000); if (live.size && !reduce.matches) raf = requestAnimationFrame(tick); };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
+  class PhiBreak extends HTMLElement {
+    connectedCallback() {
+      if (this.cv) return;
+      this.setAttribute('aria-hidden', 'true');
+      this.shape = SHAPES[this.getAttribute('shape')] || SHAPES.gnomon;
+      this.cv = document.createElement('canvas'); this.appendChild(this.cv); this.ctx = this.cv.getContext('2d');
+      new ResizeObserver(() => this.resize()).observe(this);
+      new IntersectionObserver(([e]) => { if (e.isIntersecting) { live.add(this); kick(); } else live.delete(this); }, { rootMargin: '80px' }).observe(this);
+      this.resize();
+    }
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2), r = this.getBoundingClientRect();
+      this.W = r.width; this.H = r.height;
+      this.cv.width = Math.round(r.width * dpr); this.cv.height = Math.round(r.height * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.draw(performance.now() / 1000);
+    }
+    draw(sec) {
+      const { ctx, W, H } = this; if (!W) return;
+      const t = reduce.matches ? 0.4 : sec / this.shape.period;
+      ctx.clearRect(0, 0, W, H);
+      const c = { W, H, cx: W / 2, cy: H / 2 };
+      const ln = (x1, y1, x2, y2, a, col) => { if (a < 0.01) return; ctx.globalAlpha = a; ctx.strokeStyle = `rgb(${col})`; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+      const dot = (x, y, r, a, col) => { if (a < 0.01) return; ctx.globalAlpha = a; ctx.fillStyle = `rgb(${col})`; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+      const arc = (x, y, r, a) => { if (a < 0.01) return; ctx.globalAlpha = a; ctx.strokeStyle = `rgb(${LINE})`; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); };
+      this.shape.draw(c, t, ln, dot, arc);
+      // the source: a soft glowing point at the centre
+      const g = ctx.createRadialGradient(c.cx, c.cy, 0, c.cx, c.cy, 12);
+      g.addColorStop(0, `rgba(${ACCENT},0.55)`); g.addColorStop(1, `rgba(${ACCENT},0)`);
+      ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * TAU) * 0.5; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.cx, c.cy, 12, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = `rgb(${ACCENT})`; ctx.beginPath(); ctx.arc(c.cx, c.cy, 1.5, 0, TAU); ctx.fill();
+      // dissolve at the edges: fade top/bottom, then left/right
+      ctx.globalCompositeOperation = 'destination-in';
+      const v = ctx.createLinearGradient(0, 0, 0, H);
+      v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(0.3, 'rgba(0,0,0,1)'); v.addColorStop(0.7, 'rgba(0,0,0,1)'); v.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+      const h = ctx.createLinearGradient(0, 0, W, 0);
+      h.addColorStop(0, 'rgba(0,0,0,0)'); h.addColorStop(0.2, 'rgba(0,0,0,1)'); h.addColorStop(0.8, 'rgba(0,0,0,1)'); h.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = h; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    }
+    disconnectedCallback() { live.delete(this); }
+  }
+  if (!customElements.get('phi-break')) customElements.define('phi-break', PhiBreak);
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const PHI = (1 + Math.sqrt(5)) / 2, TAU = Math.PI * 2;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const lerp = (p, q, s) => [p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s];
+  const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+
+  // ── logo marks (golden triangle + subdivisions) ──
+  const S = Math.tan(Math.PI / 10);
+  const P = [[0, 0], [-S, 1], [S, 1]];
+  for (let k = 0; k < 8; k++) P.push(lerp(P[k], P[k + 2], 1 / PHI));
+  let d = `M${P[0]} L${P[1]} L${P[2]} Z`;
+  for (let k = 1; k < 9; k++) d += ` M${P[k]} L${P[k + 2]}`;
+  const markHTML = (w) => `<path d="${d}" fill="none" stroke="#ccdcf5" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${P[10][0]}" cy="${P[10][1]}" r="0.026" fill="#ff8c42"/>`;
+  document.querySelectorAll('svg.mark').forEach((s) => s.innerHTML = markHTML(0.026));
+  document.querySelectorAll('svg[data-mark]').forEach((s) => s.innerHTML = markHTML(0.008));
+
+  // ── nav: background on scroll, mobile menu, active section ──
+  const nav = document.getElementById('nav'), toggle = document.getElementById('navToggle');
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 30);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  toggle.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open); toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  });
+  document.querySelectorAll('#navLinks a').forEach((a) => a.addEventListener('click', () => { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }));
+  const links = new Map([...document.querySelectorAll('#navLinks a')].map((a) => [a.getAttribute('href').slice(1), a]));
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { links.forEach((a) => a.classList.remove('active')); links.get(e.target.id)?.classList.add('active'); } });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach((_, id) => { const el = document.getElementById(id); if (el) spy.observe(el); });
+
+  // ── reveal on scroll ──
+  const rv = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 90 + 'ms'; rv.observe(el); });
+
+  // ── contact: forms open the visitor's email app, pre-filled ──
+  const TO = 'kontakt@resourcelab.dk';
+  const mail = (subject, body) => { window.location.href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; };
+  document.getElementById('contactForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target;
+    mail(`Resource Lab — ${f.reason.value} (${f.name.value})`, `${f.message.value}\n\n— ${f.name.value}\n${f.email.value}`);
+  });
+  document.getElementById('newsletter').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const em = document.getElementById('nlEmail').value;
+    mail('Newsletter sign-up', `Please add me to the Resource Lab updates list.\n\n${em}`);
+  });
+  document.querySelectorAll('[data-reason]').forEach((a) => a.addEventListener('click', () => {
+    const sel = document.getElementById('cReason'); sel.value = a.dataset.reason;
+  }));
+
+  // ── hero background: Penrose bloom (golden triangles subdividing as they expand) ──
+  const canvas = document.getElementById('heroField'), ctx = canvas.getContext('2d');
+  const wheel = () => { const t = []; for (let i = 0; i < 10; i++) {
+    let B = [Math.cos((2*i - 1) * Math.PI / 10), Math.sin((2*i - 1) * Math.PI / 10)], C = [Math.cos((2*i + 1) * Math.PI / 10), Math.sin((2*i + 1) * Math.PI / 10)];
+    if (i % 2 === 0) [B, C] = [C, B]; t.push([0, [0, 0], B, C]); } return t; };
+  const subdivide = (ts) => { const o = []; for (const [k, A, B, C] of ts) {
+    if (k === 0) { const Pp = lerp(A, B, 1 / PHI); o.push([0, C, Pp, B], [1, Pp, C, A]); }
+    else { const Q = lerp(B, A, 1 / PHI), R = lerp(B, C, 1 / PHI); o.push([1, R, C, A], [1, Q, R, B], [0, R, Q, A]); } } return o; };
+  const pack = (ts) => { const ek = new Map(), vk = new Map(); const key = (p) => Math.round(p[0] * 1e5) + ',' + Math.round(p[1] * 1e5);
+    for (const [, A, B, C] of ts) { for (const [p, q] of [[A, B], [B, C], [C, A]]) { const k1 = key(p), k2 = key(q), k = k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1; if (!ek.has(k)) ek.set(k, [p[0], p[1], q[0], q[1]]); }
+      for (const p of [A, B, C]) { const k = key(p); if (!vk.has(k)) vk.set(k, p); } }
+    return { e: Float32Array.from([...ek.values()].flat()), v: Float32Array.from([...vk.values()].flat()) }; };
+  const levels = []; let tri = wheel();
+  const ensure = (n) => { while (levels.length <= n) { levels.push(pack(tri)); tri = subdivide(tri); } };
+  let W = 0, H = 0, visible = true, clock = 0, last = 0;
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  };
+  const draw = () => {
+    const f = reduce.matches ? 0.3 : (clock / 16) % 1;
+    const half = Math.hypot(W, H) / 2, U = half * 1.12;
+    const n = Math.max(3, Math.round(Math.log(U / 100) / Math.log(PHI))); ensure(n + 2);
+    const sc = U * Math.pow(PHI, 2 * f), rot = (Math.PI / 5) * f, cr = Math.cos(rot) * sc, sr = Math.sin(rot) * sc;
+    const cx = W / 2, cy = H / 2, pad = 30;
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#030a14'; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighten'; ctx.strokeStyle = '#ccdcf5'; ctx.fillStyle = '#ccdcf5'; ctx.lineWidth = 0.6;
+    const wts = [1, smooth(0, 0.5, f), smooth(0.5, 1, f)];
+    for (let L = 0; L < 3; L++) {
+      const w = wts[L]; if (w < 0.01) continue;
+      const { e, v } = levels[n + L];
+      ctx.globalAlpha = 0.3 * w; ctx.beginPath();
+      for (let i = 0; i < e.length; i += 4) {
+        const x1 = cx + e[i] * cr - e[i+1] * sr, y1 = cy + e[i] * sr + e[i+1] * cr, x2 = cx + e[i+2] * cr - e[i+3] * sr, y2 = cy + e[i+2] * sr + e[i+3] * cr;
+        if ((x1 < -pad && x2 < -pad) || (x1 > W + pad && x2 > W + pad) || (y1 < -pad && y2 < -pad) || (y1 > H + pad && y2 > H + pad)) continue;
+        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 0.5 * w; ctx.beginPath();
+      for (let i = 0; i < v.length; i += 2) {
+        const x = cx + v[i] * cr - v[i+1] * sr, y = cy + v[i] * sr + v[i+1] * cr;
+        if (x < -pad || x > W + pad || y < -pad || y > H + pad) continue;
+        ctx.rect(x - 1, y - 1, 2, 2);
+      }
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  };
+  const loop = (now) => {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    if (visible) { clock += dt; draw(); }
+    if (!reduce.matches) requestAnimationFrame(loop);
+  };
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+  window.addEventListener('resize', resize); resize();
+  if (!reduce.matches) requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

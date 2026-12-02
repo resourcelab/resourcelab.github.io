@@ -1,1579 +1,627 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Resource Lab — Experimental Hub for the Resource Based Economy</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@300;400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
-  <style>
-    /* ── Reset & Base ── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-
-    :root {
-      --bg-deep:    #040d1a;
-      --bg-mid:     #071426;
-      --bg-card:    #0a1d36;
-      --cyan:       #ccdcf5;
-      --cyan-dim:   #8aaad4;
-      --gold:       #ff8c42;
-      --gold-dim:   #cc5e1a;
-      --text-main:  #c8ddf0;
-      --text-muted: #6a8aaa;
-      --border:     rgba(204,220,245,0.15);
-      --glow:       0 0 30px rgba(204,220,245,0.25);
-    }
-
-    body {
-      background: var(--bg-deep);
-      color: var(--text-main);
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 18px;
-      line-height: 1.7;
-      overflow-x: hidden;
-    }
-
-    /* ── Nav ── */
-    nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 1.1rem 4rem;
-      background: rgba(4,13,26,0.85);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav-logo {
-      font-family: 'Orbitron', monospace;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: 0.18em;
-      color: var(--cyan);
-      text-decoration: none;
-      text-transform: uppercase;
-      position: relative;
-      z-index: 102;
-    }
-
-    .nav-logo span { color: var(--gold); }
-
-    .nav-links {
-      display: flex;
-      gap: 2.4rem;
-      list-style: none;
-    }
-
-    .nav-links a {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 0.82rem;
-      font-family: 'Orbitron', monospace;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      transition: color 0.25s;
-    }
-
-    .nav-links a:hover { color: var(--cyan); }
-
-    /* ── Hamburger Button ── */
-    .nav-toggle {
-      display: none;
-      background: transparent;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      width: 42px;
-      height: 42px;
-      cursor: pointer;
-      padding: 0;
-      position: relative;
-      z-index: 102;
-      transition: border-color 0.25s;
-    }
-
-    .nav-toggle:hover { border-color: var(--cyan); }
-
-    .nav-toggle span {
-      display: block;
-      position: absolute;
-      left: 50%;
-      width: 20px;
-      height: 1.5px;
-      background: var(--cyan);
-      transform: translateX(-50%);
-      transition: transform 0.3s ease, opacity 0.2s ease, top 0.3s ease;
-    }
-
-    .nav-toggle span:nth-child(1) { top: 14px; }
-    .nav-toggle span:nth-child(2) { top: 20px; }
-    .nav-toggle span:nth-child(3) { top: 26px; }
-
-    .nav-toggle[aria-expanded="true"] span:nth-child(1) {
-      top: 20px;
-      transform: translateX(-50%) rotate(45deg);
-    }
-
-    .nav-toggle[aria-expanded="true"] span:nth-child(2) {
-      opacity: 0;
-    }
-
-    .nav-toggle[aria-expanded="true"] span:nth-child(3) {
-      top: 20px;
-      transform: translateX(-50%) rotate(-45deg);
-    }
-
-    /* ── Hero ── */
-    #hero {
-      position: relative;
-      height: 100vh;
-      min-height: 700px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      overflow: hidden;
-    }
-
-    /* Blueprint background canvas */
-    #blueprint-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0.38;
-    }
-
-    /* Dark gradient vignette over canvas */
-    .hero-vignette {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 70% 70% at 50% 50%, transparent 20%, var(--bg-deep) 80%),
-        linear-gradient(to bottom, rgba(4,13,26,0.55) 0%, transparent 30%, transparent 70%, var(--bg-deep) 100%);
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 2;
-      max-width: 900px;
-      padding: 0 2rem;
-    }
-
-    .hero-eyebrow {
-      font-family: 'Orbitron', monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.4em;
-      text-transform: uppercase;
-      color: var(--cyan);
-      margin-bottom: 2.2rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 1rem;
-    }
-
-    .hero-eyebrow::before,
-    .hero-eyebrow::after {
-      content: '';
-      display: block;
-      width: 50px;
-      height: 1px;
-      background: var(--cyan);
-      opacity: 0.6;
-    }
-
-    blockquote.hero-quote {
-      font-family: 'Rajdhani', sans-serif;
-      font-size: clamp(1.5rem, 3.5vw, 2.6rem);
-      font-weight: 300;
-      line-height: 1.45;
-      color: #e8f4ff;
-      margin-bottom: 2rem;
-      font-style: italic;
-    }
-
-    blockquote.hero-quote em {
-      font-style: normal;
-      color: var(--gold);
-    }
-
-    .hero-attribution {
-      font-family: 'Orbitron', monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.25em;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      margin-bottom: 3.5rem;
-    }
-
-    .hero-cta {
-      display: inline-flex;
-      gap: 1.2rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .btn {
-      font-family: 'Orbitron', monospace;
-      font-size: 0.68rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      text-decoration: none;
-      padding: 0.85rem 2rem;
-      border-radius: 2px;
-      transition: all 0.25s;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: var(--cyan);
-      color: var(--bg-deep);
-      border: 1px solid var(--cyan);
-    }
-
-    .btn-primary:hover {
-      background: transparent;
-      color: var(--cyan);
-      box-shadow: var(--glow);
-    }
-
-    .btn-secondary {
-      background: transparent;
-      color: var(--text-muted);
-      border: 1px solid rgba(100,160,200,0.3);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
-
-    .scroll-indicator {
-      position: absolute;
-      bottom: 2.5rem;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.4rem;
-      color: var(--text-muted);
-      font-family: 'Orbitron', monospace;
-      font-size: 0.55rem;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      animation: bob 2.5s ease-in-out infinite;
-    }
-
-    .scroll-indicator svg { opacity: 0.5; }
-
-    @keyframes bob {
-      0%, 100% { transform: translateX(-50%) translateY(0); }
-      50%       { transform: translateX(-50%) translateY(8px); }
-    }
-
-    /* ── Section Commons ── */
-    section { padding: 7rem 0; }
-
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 2.5rem;
-    }
-
-    .section-label {
-      font-family: 'Orbitron', monospace;
-      font-size: 0.65rem;
-      letter-spacing: 0.4em;
-      text-transform: uppercase;
-      color: var(--cyan);
-      margin-bottom: 0.9rem;
-    }
-
-    .section-title {
-      font-family: 'Orbitron', monospace;
-      font-size: clamp(1.5rem, 3vw, 2.2rem);
-      font-weight: 600;
-      color: #e8f4ff;
-      margin-bottom: 1.2rem;
-      line-height: 1.25;
-    }
-
-    .section-intro {
-      max-width: 640px;
-      color: var(--text-muted);
-      font-size: 1rem;
-      font-weight: 400;
-      margin-bottom: 4rem;
-    }
-
-    .divider {
-      width: 60px;
-      height: 2px;
-      background: linear-gradient(to right, var(--cyan), transparent);
-      margin-bottom: 1.8rem;
-    }
-
-    /* ── About ── */
-    #about {
-      background: var(--bg-mid);
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5rem;
-      align-items: center;
-    }
-
-    .about-visual {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .about-ring-svg {
-      width: 100%;
-      max-width: 400px;
-      opacity: 0.85;
-      animation: slowspin 40s linear infinite;
-    }
-
-    @keyframes slowspin {
-      from { transform: rotate(0deg); }
-      to   { transform: rotate(360deg); }
-    }
-
-    .about-text .section-intro { margin-bottom: 2rem; }
-
-    .pillar-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .pillar-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 1rem;
-      font-size: 0.95rem;
-      color: var(--text-main);
-    }
-
-    .pillar-icon {
-      flex-shrink: 0;
-      width: 28px;
-      height: 28px;
-      border: 1px solid var(--cyan);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.75rem;
-      color: var(--cyan);
-      margin-top: 2px;
-    }
-
-    /* ── Projects ── */
-    #projects { background: var(--bg-deep); }
-
-    .projects-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.6rem;
-    }
-
-    .project-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 2rem;
-      transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .project-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 2px;
-      background: linear-gradient(to right, var(--cyan), transparent);
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
-
-    .project-card:hover {
-      border-color: rgba(204,220,245,0.4);
-      box-shadow: 0 8px 40px rgba(204,220,245,0.1);
-      transform: translateY(-4px);
-    }
-
-    .project-card:hover::before { opacity: 1; }
-
-    .project-card.featured {
-      grid-column: span 2;
-      border-color: rgba(204,220,245,0.3);
-    }
-
-    .project-card.featured::before { opacity: 1; }
-
-    .project-tag {
-      font-family: 'Orbitron', monospace;
-      font-size: 0.55rem;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      padding: 0.3rem 0.7rem;
-      border-radius: 2px;
-      margin-bottom: 1.2rem;
-      display: inline-block;
-    }
-
-    .tag-edu      { background: rgba(204,220,245,0.1);  color: var(--cyan);     border: 1px solid rgba(204,220,245,0.3); }
-    .tag-community{ background: rgba(0,180,100,0.1);  color: #00d48a;         border: 1px solid rgba(0,180,100,0.3); }
-    .tag-sustain  { background: rgba(100,220,60,0.1); color: #84dc3c;         border: 1px solid rgba(100,220,60,0.3); }
-    .tag-build    { background: rgba(255,140,66,0.1); color: var(--gold);     border: 1px solid rgba(255,140,66,0.3); }
-
-    .project-title {
-      font-family: 'Orbitron', monospace;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #e8f4ff;
-      margin-bottom: 0.75rem;
-      line-height: 1.35;
-    }
-
-    .project-desc {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      line-height: 1.65;
-      margin-bottom: 1.5rem;
-    }
-
-    .project-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: 'Orbitron', monospace;
-      font-size: 0.55rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .project-status {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      animation: pulse 2s ease-in-out infinite;
-    }
-
-    .dot-active  { background: #00d48a; box-shadow: 0 0 6px #00d48a; }
-    .dot-dev     { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
-    .dot-concept { background: var(--text-muted); }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50%       { opacity: 0.4; }
-    }
-
-    .project-link {
-      color: var(--cyan);
-      text-decoration: none;
-      font-size: 0.6rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      font-family: 'Orbitron', monospace;
-      transition: opacity 0.2s;
-    }
-
-    .project-link:hover { opacity: 0.7; }
-
-    /* ── Get Involved ── */
-    #involved {
-      background: var(--bg-mid);
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .involved-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2rem;
-    }
-
-    .involve-card {
-      background: rgba(204,220,245,0.03);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 2.2rem;
-      text-align: center;
-      transition: border-color 0.3s;
-    }
-
-    .involve-card:hover { border-color: rgba(204,220,245,0.4); }
-
-    .involve-icon {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 1.5rem;
-    }
-
-    .involve-title {
-      font-family: 'Orbitron', monospace;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #e8f4ff;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      margin-bottom: 0.75rem;
-    }
-
-    .involve-desc {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      line-height: 1.6;
-      margin-bottom: 1.5rem;
-    }
-
-    /* ── Resources ── */
-    #resources { background: var(--bg-deep); }
-
-    .resources-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1.4rem;
-    }
-
-    .resource-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 1.4rem;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 1.6rem;
-      text-decoration: none;
-      transition: border-color 0.3s, transform 0.25s;
-    }
-
-    .resource-item:hover {
-      border-color: rgba(204,220,245,0.4);
-      transform: translateX(4px);
-    }
-
-    .resource-icon {
-      flex-shrink: 0;
-      width: 44px;
-      height: 44px;
-      border: 1px solid var(--border);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--cyan);
-    }
-
-    .resource-text h4 {
-      font-family: 'Orbitron', monospace;
-      font-size: 0.8rem;
-      letter-spacing: 0.08em;
-      color: #e8f4ff;
-      margin-bottom: 0.35rem;
-    }
-
-    .resource-text p {
-      font-size: 0.875rem;
-      color: var(--text-muted);
-      line-height: 1.55;
-    }
-
-    .resource-type {
-      font-family: 'Orbitron', monospace;
-      font-size: 0.5rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--cyan-dim);
-      margin-bottom: 0.3rem;
-    }
-
-    /* ── Contact ── */
-    #contact {
-      background: var(--bg-mid);
-      border-top: 1px solid var(--border);
-    }
-
-    .contact-inner {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5rem;
-      align-items: start;
-    }
-
-    .contact-form {
-      display: flex;
-      flex-direction: column;
-      gap: 1.2rem;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    .form-group label {
-      font-family: 'Orbitron', monospace;
-      font-size: 0.6rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .form-group input,
-    .form-group textarea,
-    .form-group select {
-      background: rgba(204,220,245,0.04);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 0.85rem 1rem;
-      color: var(--text-main);
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.25s;
-    }
-
-    .form-group input:focus,
-    .form-group textarea:focus {
-      border-color: var(--cyan-dim);
-    }
-
-    .form-group textarea { resize: vertical; min-height: 110px; }
-
-    .newsletter-box {
-      background: rgba(255,140,66,0.05);
-      border: 1px solid rgba(255,140,66,0.2);
-      border-radius: 3px;
-      padding: 2.5rem;
-      margin-bottom: 2rem;
-    }
-
-    .newsletter-box h3 {
-      font-family: 'Orbitron', monospace;
-      font-size: 0.9rem;
-      color: var(--gold);
-      letter-spacing: 0.1em;
-      margin-bottom: 0.75rem;
-    }
-
-    .newsletter-box p {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      margin-bottom: 1.2rem;
-    }
-
-    .newsletter-row {
-      display: flex;
-      gap: 0.7rem;
-    }
-
-    .newsletter-row input {
-      flex: 1;
-      background: rgba(204,220,245,0.04);
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      padding: 0.75rem 1rem;
-      color: var(--text-main);
-      font-family: 'Rajdhani', sans-serif;
-      outline: none;
-    }
-
-    .contact-info { font-size: 0.9rem; color: var(--text-muted); }
-
-    .contact-info p { margin-bottom: 0.75rem; }
-
-    .contact-info a {
-      color: var(--cyan);
-      text-decoration: none;
-    }
-
-    .social-links {
-      display: flex;
-      gap: 1rem;
-      margin-top: 2rem;
-    }
-
-    .social-link {
-      width: 40px;
-      height: 40px;
-      border: 1px solid var(--border);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 0.75rem;
-      transition: all 0.25s;
-    }
-
-    .social-link:hover {
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
-
-    /* ── Footer ── */
-    footer {
-      background: var(--bg-deep);
-      border-top: 1px solid var(--border);
-      padding: 2.5rem 0;
-      text-align: center;
-      font-family: 'Orbitron', monospace;
-      font-size: 0.6rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    footer a { color: var(--cyan); text-decoration: none; }
-
-    /* ── Stat strip ── */
-    .stat-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      margin-top: 5rem;
-    }
-
-    .stat-item {
-      padding: 2rem;
-      text-align: center;
-      border-right: 1px solid var(--border);
-    }
-
-    .stat-item:last-child { border-right: none; }
-
-    .stat-number {
-      font-family: 'Orbitron', monospace;
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--cyan);
-      display: block;
-      margin-bottom: 0.3rem;
-    }
-
-    .stat-label {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-
-    /* ── Responsive ── */
-    @media (max-width: 900px) {
-      nav { padding: 0.9rem 1.5rem; }
-
-      .nav-toggle { display: block; }
-
-      .nav-links {
-        position: fixed;
-        top: 0;
-        right: 0;
-        height: 100vh;
-        width: min(82vw, 340px);
-        background: rgba(4,13,26,0.97);
-        backdrop-filter: blur(18px);
-        border-left: 1px solid var(--border);
-        flex-direction: column;
-        justify-content: center;
-        align-items: flex-start;
-        padding: 5rem 2.5rem 2.5rem;
-        gap: 0;
-        transform: translateX(100%);
-        transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1);
-        z-index: 101;
-        box-shadow: -20px 0 60px rgba(0,0,0,0.5);
-      }
-
-      .nav-links.open { transform: translateX(0); }
-
-      .nav-links li {
-        width: 100%;
-        border-bottom: 1px solid var(--border);
-      }
-
-      .nav-links li:last-child { border-bottom: none; }
-
-      .nav-links a {
-        display: block;
-        padding: 1.1rem 0;
-        font-size: 0.95rem;
-        letter-spacing: 0.15em;
-        color: var(--text-main);
-      }
-
-      /* Body lock when menu open */
-      body.menu-open { overflow: hidden; }
-
-      /* Backdrop overlay */
-      .nav-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(4,13,26,0.6);
-        backdrop-filter: blur(2px);
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity 0.3s ease, visibility 0.3s ease;
-        z-index: 99;
-      }
-
-      .nav-backdrop.open {
-        opacity: 1;
-        visibility: visible;
-      }
-
-      section { padding: 4.5rem 0; }
-
-      .container { padding: 0 1.5rem; }
-
-      .section-intro { margin-bottom: 2.5rem; }
-
-      .about-grid,
-      .contact-inner { grid-template-columns: 1fr; gap: 3rem; }
-      .about-visual { order: -1; }
-      .about-ring-svg { max-width: 280px; }
-      .projects-grid { grid-template-columns: 1fr; gap: 1.2rem; }
-      .project-card { padding: 1.6rem; }
-      .project-card.featured { grid-column: span 1; }
-      .involved-grid { grid-template-columns: 1fr; gap: 1.4rem; }
-      .involve-card { padding: 1.8rem; }
-      .resources-grid { grid-template-columns: 1fr; }
-      .stat-strip { grid-template-columns: repeat(2, 1fr); margin-top: 3.5rem; }
-      .stat-item:nth-child(2) { border-right: none; }
-      .stat-item:nth-child(1),
-      .stat-item:nth-child(2) { border-bottom: 1px solid var(--border); }
-      .stat-number { font-size: 1.6rem; }
-
-      .newsletter-box { padding: 1.8rem; }
-
-      .newsletter-row {
-        flex-direction: column;
-      }
-
-      .hero-cta { gap: 0.8rem; }
-      .btn { padding: 0.85rem 1.6rem; }
-
-      footer { padding: 2rem 0; }
-    }
-
-    @media (max-width: 480px) {
-      body { font-size: 16px; }
-      nav { padding: 0.8rem 1.1rem; }
-      .container { padding: 0 1.1rem; }
-      section { padding: 3.5rem 0; }
-      .hero-eyebrow { font-size: 0.6rem; letter-spacing: 0.3em; gap: 0.6rem; }
-      .hero-eyebrow::before,
-      .hero-eyebrow::after { width: 28px; }
-      .hero-cta { flex-direction: column; width: 100%; }
-      .hero-cta .btn { width: 100%; text-align: center; }
-      .stat-strip { grid-template-columns: 1fr; }
-      .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
-      .stat-item:last-child { border-bottom: none; }
-      .social-links { justify-content: center; }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Resource Lab — Experimental Hub for the Resource Based Economy</title>
+<meta name="description" content="Resource Lab tests resource-based economy ideas in real projects." />
+<meta name="theme-color" content="#030a14" />
+<link rel="icon" href="favicon.ico" sizes="any" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400&family=Oxanium:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:      #030a14;
+    --line:    #ccdcf5;
+    --accent:  #ff8c42;
+    --text:    #e6eef9;
+    --muted:   #7f97b5;
+    --mono:    'JetBrains Mono', ui-monospace, Menlo, monospace;
+    --sans:    'Inter', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+  body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+
+  #field {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+    transition: opacity 0.6s ease;
+  }
+  #field.fading { opacity: 0; }
+
+  /* dark disc behind the text + soft edge vignette */
+  .veil {
+    position: fixed; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(3,10,20,0.94) 0, rgba(3,10,20,0.88) 190px, rgba(3,10,20,0.0) 400px),
+      radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(3,10,20,0.75) 100%);
+  }
+
+  main {
+    position: relative; z-index: 2; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 0 1.5rem;
+  }
+  .rise { opacity: 0; transform: translateY(10px); animation: rise 1.2s cubic-bezier(.2,.7,.2,1) forwards; }
+  .rise:nth-child(2) { animation-delay: .15s } .rise:nth-child(3) { animation-delay: .3s }
+  .rise:nth-child(4) { animation-delay: .45s } .rise:nth-child(5) { animation-delay: .6s }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  .mark { width: 30px; height: 46px; margin-bottom: 1.6rem; overflow: visible; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.32em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 1.1rem;
+  }
+  .eyebrow i { font-style: normal; color: var(--accent); }
+  .eyebrow i:first-child { margin-right: .6em; }
+  .eyebrow i:last-child  { margin-left: .6em; }
+  .eyebrow .msg { margin-right: -0.32em; }   /* cancel the trailing letter-space so the line is truly centred */
+  @media (max-width: 520px) { .eyebrow { letter-spacing: 0.22em; } .eyebrow .msg { margin-right: -0.22em; } }
+
+  /* rotating statements: the inner .msg fades, so it doesn't fight the entrance animation */
+  .msg { display: inline-block; transition: opacity .7s ease, filter .7s ease, transform .7s ease; }
+  .msg.out { opacity: 0; filter: blur(3px); transform: translateY(4px); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  h1 {
+    font-family: 'Oxanium', var(--sans); font-weight: 400; text-transform: uppercase;
+    font-size: clamp(2rem, 6vw, 3.9rem); letter-spacing: 0.16em; line-height: 1.05;
+    margin-right: -0.16em;              /* balance the trailing letter-space so it stays centred */
+    color: var(--text);
+  }
+  .tagline {
+    margin-top: 1rem; font-weight: 300; font-size: clamp(1rem, 2vw, 1.15rem); color: var(--muted);
+    max-width: 44ch; line-height: 1.6;
+    min-height: 3.2em;                  /* room for two lines, so the button never jumps */
+  }
+  @media (max-width: 520px) { .tagline { min-height: 4.8em; } }
+  .enter {
+    margin-top: 2.4rem; display: inline-block; padding: 0.85rem 2.3rem;
+    font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: #1a0d03; background: var(--accent); text-decoration: none; border-radius: 2px;
+    box-shadow: 0 0 0 0 rgba(255,140,66,0.0);
+    transition: box-shadow .4s ease, transform .4s ease, background .4s ease;
+  }
+  .enter:hover, .enter:focus-visible {
+    background: #ffa064; transform: translateY(-1px);
+    box-shadow: 0 0 34px 2px rgba(255,140,66,0.35); outline: none;
+  }
+
+  /* pattern selector */
+  nav.patterns {
+    position: fixed; z-index: 3; left: 50%; bottom: 1.6rem; transform: translateX(-50%);
+    display: flex; gap: 0.15rem; padding: 0; background: none; border: 0;
+  }
+  nav.patterns button {
+    position: relative; display: grid; place-items: center;
+    width: 28px; height: 28px; padding: 0; background: none; border: 0; cursor: pointer;
+  }
+  nav.patterns .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    border: 1px solid rgba(204,220,245,0.45); background: transparent;
+    transition: background .4s, border-color .4s, box-shadow .4s, transform .4s;
+  }
+  nav.patterns button:hover .dot,
+  nav.patterns button:focus-visible .dot { border-color: var(--line); background: rgba(204,220,245,0.25); }
+  nav.patterns button:focus-visible { outline: none; }
+  nav.patterns button[aria-pressed="true"] .dot {
+    background: var(--accent); border-color: var(--accent); transform: scale(1.25);
+    box-shadow: 0 0 6px 1px rgba(255,140,66,0.7), 0 0 18px 4px rgba(255,140,66,0.25);
+  }
+  nav.patterns button .tip {
+    position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%) translateY(4px);
+    white-space: nowrap; font-size: 0.62rem; letter-spacing: 0.08em; color: var(--text);
+    background: rgba(7,20,38,0.92); border: 1px solid rgba(204,220,245,0.12); padding: 0.4rem 0.65rem;
+    border-radius: 3px; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s;
+  }
+  nav.patterns button .tip em { font-style: normal; color: var(--muted); margin-left: .6em; }
+  nav.patterns button:hover .tip,
+  nav.patterns button:focus-visible .tip,
+  nav.patterns.show-active button[aria-pressed="true"] .tip { opacity: 1; transform: translateX(-50%); }
+
+  .corner {
+    position: fixed; z-index: 3; bottom: 1.95rem; font-family: var(--mono); font-size: 0.6rem;
+    letter-spacing: 0.16em; color: var(--muted); opacity: 0.6;
+  }
+  .corner.left { left: 1.8rem; } .corner.right { right: 1.8rem; }
+  .corner a { color: inherit; text-decoration: none; }
+  .corner a:hover { color: var(--text); }
+  @media (max-width: 720px) { .corner { display: none; } nav.patterns { bottom: 1rem; } }
+  @media (prefers-reduced-motion: reduce) { .rise { animation: none; opacity: 1; transform: none; } }
+</style>
 </head>
 <body>
 
-  <!-- ── Navigation ── -->
-  <nav>
-    <a href="#hero" class="nav-logo">Resource<span>Lab</span></a>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
 
-    <button class="nav-toggle"
-            id="nav-toggle"
-            aria-label="Toggle navigation menu"
-            aria-controls="nav-links"
-            aria-expanded="false">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
+<main>
+  <svg class="mark rise" id="mark" viewBox="-0.36 -0.04 0.72 1.08" aria-label="Resource Lab logo" role="img"></svg>
+  <p class="eyebrow rise" aria-hidden="true"><span class="msg" id="msgHead"><i>✦</i>Beyond Money<i>✦</i></span></p>
+  <h1 class="rise">Resource Lab</h1>
+  <p class="tagline rise" aria-hidden="true"><span class="msg" id="msgBody">Exploring systems where access to resources is decoupled from profit and speculation.</span></p>
+  <ul class="sr-only">
+    <li>Beyond Money — Exploring systems where access to resources is decoupled from profit and speculation.</li>
+    <li>Technology in Service — Applying science and automation to eliminate drudgery and expand human potential.</li>
+    <li>Systems Thinking — Designing holistic solutions that account for ecological, social, and civilisational complexity.</li>
+    <li>Open Collaboration — Building openly, sharing freely, and inviting global participation.</li>
+  </ul>
+  <!-- Point this at the main site once the landing page goes live -->
+  <a class="enter rise" href="site/">Enter</a>
+</main>
 
-    <ul class="nav-links" id="nav-links">
-      <li><a href="#about">About</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#involved">Get Involved</a></li>
-      <li><a href="#resources">Resources</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-  </nav>
+<nav class="patterns" id="patterns" aria-label="Background pattern"></nav>
+<div class="corner left">φ = 1.6180339887…</div>
+<div class="corner right"><a href="mailto:kontakt@resourcelab.dk">resourcelab.dk</a></div>
 
-  <div class="nav-backdrop" id="nav-backdrop"></div>
+<script>
+(() => {
+  'use strict';
+  const PHI = (1 + Math.sqrt(5)) / 2;
+  const GA  = Math.PI * 2 * (1 - 1 / PHI);           // golden angle, 137.508°
+  const TAU = Math.PI * 2;
+  const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  const fract = (x) => x - Math.floor(x);
 
-  <!-- ── Hero ── -->
-  <section id="hero">
-    <canvas id="blueprint-canvas"></canvas>
-    <div class="hero-vignette"></div>
+  // ── complex helpers ──
+  const cmul = (a, b) => [a[0]*b[0] - a[1]*b[1], a[0]*b[1] + a[1]*b[0]];
+  const cdiv = (a, b) => { const d = b[0]*b[0] + b[1]*b[1]; return [(a[0]*b[0] + a[1]*b[1]) / d, (a[1]*b[0] - a[0]*b[1]) / d]; };
+  const csub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const cadd = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  const cpow = (a, u) => { const r = Math.pow(Math.hypot(a[0], a[1]), u), t = Math.atan2(a[1], a[0]) * u; return [r * Math.cos(t), r * Math.sin(t)]; };
+  const lerp = (p, q, s) => [p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s];
 
-    <div class="hero-content">
-      <div class="hero-eyebrow">Experimental Hub for the Resource Based Economy</div>
+  // ── colours from CSS ──
+  const css = getComputedStyle(document.documentElement);
+  const LINE = css.getPropertyValue('--line').trim() || '#ccdcf5';
+  const ACCENT = css.getPropertyValue('--accent').trim() || '#ff8c42';
+  const BG = css.getPropertyValue('--bg').trim() || '#030a14';
 
-      <blockquote class="hero-quote">
-        "The Earth is <em>abundant</em> with plentiful resources. Our practice of
-        rationing resources through <em>monetary methods</em> is irrelevant and
-        counter-productive to our survival."
-      </blockquote>
-
-      <p class="hero-attribution">— Jacque Fresco, Founder of The Venus Project</p>
-
-      <div class="hero-cta">
-        <a href="#projects" class="btn btn-primary">Explore Projects</a>
-        <a href="#about" class="btn btn-secondary">Our Mission</a>
-      </div>
-    </div>
-
-    <div class="scroll-indicator">
-      <svg width="16" height="24" viewBox="0 0 16 24" fill="none">
-        <rect x="1" y="1" width="14" height="22" rx="7" stroke="currentColor" stroke-width="1.5"/>
-        <rect x="6.5" y="5" width="3" height="6" rx="1.5" fill="currentColor"/>
-      </svg>
-      Scroll
-    </div>
-  </section>
-
-  <!-- ── About ── -->
-  <section id="about">
-    <div class="container">
-      <div class="about-grid">
-
-        <div class="about-text">
-          <p class="section-label">// 01 — Mission</p>
-          <h2 class="section-title">A Laboratory for a<br/>Post-Scarcity World</h2>
-          <div class="divider"></div>
-          <p class="section-intro">
-            Resource Lab is an experimental hub dedicated to prototyping and launching
-            initiatives that advance the principles of a Resource Based Economy — a
-            society in which science, technology, and genuine human values guide
-            the stewardship of Earth's resources for the benefit of all life.
-          </p>
-          <ul class="pillar-list">
-            <li>
-              <div class="pillar-icon">✦</div>
-              <span><strong>Beyond Money</strong> — Exploring systems where access to resources is decoupled from profit and speculation.</span>
-            </li>
-            <li>
-              <div class="pillar-icon">✦</div>
-              <span><strong>Technology in Service</strong> — Applying science and automation to eliminate drudgery and expand human potential.</span>
-            </li>
-            <li>
-              <div class="pillar-icon">✦</div>
-              <span><strong>Systems Thinking</strong> — Designing holistic solutions that account for ecological, social, and civilisational complexity.</span>
-            </li>
-            <li>
-              <div class="pillar-icon">✦</div>
-              <span><strong>Open Collaboration</strong> — Building openly, sharing freely, and inviting global participation.</span>
-            </li>
-          </ul>
-        </div>
-
-        <div class="about-visual">
-          <!-- Fresco-inspired blueprint concentric ring diagram -->
-          <svg class="about-ring-svg" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="ringGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%"   stop-color="#ccdcf5" stop-opacity="0.12"/>
-                <stop offset="100%" stop-color="#ccdcf5" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <circle cx="200" cy="200" r="190" stroke="#ccdcf5" stroke-width="0.5" stroke-dasharray="4 8" opacity="0.4"/>
-            <circle cx="200" cy="200" r="160" stroke="#ccdcf5" stroke-width="0.8" opacity="0.25"/>
-            <circle cx="200" cy="200" r="130" stroke="#ccdcf5" stroke-width="0.5" stroke-dasharray="2 6" opacity="0.35"/>
-            <circle cx="200" cy="200" r="100" stroke="#ff8c42" stroke-width="1"   opacity="0.3"/>
-            <circle cx="200" cy="200" r="72"  stroke="#ccdcf5" stroke-width="0.5" opacity="0.5"/>
-            <circle cx="200" cy="200" r="46"  stroke="#ccdcf5" stroke-width="1.5" opacity="0.6"/>
-            <circle cx="200" cy="200" r="20"  fill="url(#ringGrad)" stroke="#ccdcf5" stroke-width="1.5" opacity="0.9"/>
-            <!-- Radial spokes -->
-            <line x1="200" y1="10"  x2="200" y2="390" stroke="#ccdcf5" stroke-width="0.4" opacity="0.15"/>
-            <line x1="10"  y1="200" x2="390" y2="200" stroke="#ccdcf5" stroke-width="0.4" opacity="0.15"/>
-            <line x1="55"  y1="55"  x2="345" y2="345" stroke="#ccdcf5" stroke-width="0.4" opacity="0.1"/>
-            <line x1="345" y1="55"  x2="55"  y2="345" stroke="#ccdcf5" stroke-width="0.4" opacity="0.1"/>
-            <!-- Sector marks -->
-            <circle cx="200" cy="40"  r="4" fill="#ccdcf5" opacity="0.6"/>
-            <circle cx="360" cy="200" r="4" fill="#ccdcf5" opacity="0.6"/>
-            <circle cx="200" cy="360" r="4" fill="#ccdcf5" opacity="0.6"/>
-            <circle cx="40"  cy="200" r="4" fill="#ccdcf5" opacity="0.6"/>
-            <!-- Inner details -->
-            <circle cx="200" cy="200" r="190" fill="url(#ringGrad)"/>
-            <!-- Fresco city block sections at r=100 -->
-            <path d="M 200 100 A 100 100 0 0 1 300 200" stroke="#ff8c42" stroke-width="1.5" fill="none" opacity="0.5"/>
-            <path d="M 300 200 A 100 100 0 0 1 200 300" stroke="#ff8c42" stroke-width="1.5" fill="none" opacity="0.3"/>
-          </svg>
-        </div>
-
-      </div>
-
-      <!-- Stat strip -->
-      <div class="stat-strip">
-        <div class="stat-item">
-          <span class="stat-number">6</span>
-          <span class="stat-label">Active Projects</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-number">12</span>
-          <span class="stat-label">Collaborators</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-number">4</span>
-          <span class="stat-label">Focus Areas</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-number">∞</span>
-          <span class="stat-label">Resources Available</span>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ── Projects ── -->
-  <section id="projects">
-    <div class="container">
-      <p class="section-label">// 02 — Projects</p>
-      <h2 class="section-title">Initiatives in Motion</h2>
-      <div class="divider"></div>
-      <p class="section-intro">
-        Each project at Resource Lab is a live experiment — a step toward demonstrating
-        that a more rational, abundant, and equitable world is not just possible, but achievable now.
-      </p>
-
-      <div class="projects-grid">
-
-        <!-- Featured project -->
-        <div class="project-card featured">
-          <span class="project-tag tag-edu">Education & Awareness</span>
-          <h3 class="project-title">The RBE Atlas — A Living Encyclopedia of Post-Scarcity Ideas</h3>
-          <p class="project-desc">
-            An open, collaboratively maintained knowledge base mapping the ideas, thinkers, technologies,
-            and case studies that underpin a Resource Based Economy. Designed to be the definitive
-            entry point for anyone curious about alternatives to the monetary system — from students
-            and researchers to policymakers and activists. Built on open-source wiki infrastructure
-            with structured data layers and multilingual support.
-          </p>
-          <div class="project-meta">
-            <div class="project-status">
-              <div class="status-dot dot-active"></div>
-              Active · Phase II
-            </div>
-            <a href="#" class="project-link">View Project →</a>
-          </div>
-        </div>
-
-        <!-- Community Tools -->
-        <div class="project-card">
-          <span class="project-tag tag-community">Community Tools</span>
-          <h3 class="project-title">CommonPool — Local Resource Sharing Network</h3>
-          <p class="project-desc">
-            A peer-to-peer platform enabling communities to map, share, and coordinate
-            access to physical resources — tools, land, skills, and space — without monetary exchange.
-            Piloting in Copenhagen with 3 neighbourhoods.
-          </p>
-          <div class="project-meta">
-            <div class="project-status">
-              <div class="status-dot dot-active"></div>
-              Active · Pilot
-            </div>
-            <a href="#" class="project-link">View Project →</a>
-          </div>
-        </div>
-
-        <!-- Sustainability -->
-        <div class="project-card">
-          <span class="project-tag tag-sustain">Sustainability</span>
-          <h3 class="project-title">EcoBalance — Regenerative Land Stewardship Model</h3>
-          <p class="project-desc">
-            A systems model for calculating the ecological carrying capacity of a region
-            and aligning human activity within those thresholds. Open data, open methodology,
-            available for any municipality to adopt.
-          </p>
-          <div class="project-meta">
-            <div class="project-status">
-              <div class="status-dot dot-dev"></div>
-              In Development
-            </div>
-            <a href="#" class="project-link">View Project →</a>
-          </div>
-        </div>
-
-        <!-- Education -->
-        <div class="project-card">
-          <span class="project-tag tag-edu">Education & Awareness</span>
-          <h3 class="project-title">Future Forward — Free RBE Curriculum for Schools</h3>
-          <p class="project-desc">
-            A modular, age-adapted curriculum introducing systems thinking, ecological literacy,
-            and the principles of a Resource Based Economy to students aged 12–18.
-            Freely licensed for any educator worldwide.
-          </p>
-          <div class="project-meta">
-            <div class="project-status">
-              <div class="status-dot dot-active"></div>
-              Active · v1.2
-            </div>
-            <a href="#" class="project-link">View Project →</a>
-          </div>
-        </div>
-
-        <!-- Building -->
-        <div class="project-card">
-          <span class="project-tag tag-build">Building</span>
-          <h3 class="project-title">Circular Habitat — Open-Source Modular Housing Designs</h3>
-          <p class="project-desc">
-            A library of Fresco-inspired architectural designs for sustainable, modular, and
-            resource-efficient dwellings. All plans are freely downloadable and adaptable
-            for community self-build projects.
-          </p>
-          <div class="project-meta">
-            <div class="project-status">
-              <div class="status-dot dot-dev"></div>
-              In Development
-            </div>
-            <a href="#" class="project-link">View Project →</a>
-          </div>
-        </div>
-
-        <!-- Community -->
-        <div class="project-card">
-          <span class="project-tag tag-community">Community Tools</span>
-          <h3 class="project-title">NeedsMet — Community Needs & Abundance Dashboard</h3>
-          <p class="project-desc">
-            A real-time dashboard for communities to surface unmet needs and available
-            surpluses — connecting people with food, materials, skills, and time through
-            a needs-first, rather than market-first, logic.
-          </p>
-          <div class="project-meta">
-            <div class="project-status">
-              <div class="status-dot dot-concept"></div>
-              Concept Stage
-            </div>
-            <a href="#" class="project-link">View Project →</a>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ── Get Involved ── -->
-  <section id="involved">
-    <div class="container">
-      <p class="section-label">// 03 — Participation</p>
-      <h2 class="section-title">Shape the Experiment</h2>
-      <div class="divider"></div>
-      <p class="section-intro">
-        Resource Lab thrives on open collaboration. Whether you contribute code,
-        research, creative work, or simply spread the word — every contribution advances the mission.
-      </p>
-
-      <div class="involved-grid">
-
-        <div class="involve-card">
-          <svg class="involve-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="32" cy="32" r="30" stroke="#ccdcf5" stroke-width="1.5" opacity="0.4"/>
-            <path d="M20 44 L32 20 L44 44" stroke="#ccdcf5" stroke-width="1.5" fill="none"/>
-            <line x1="23" y1="37" x2="41" y2="37" stroke="#ccdcf5" stroke-width="1.5"/>
-          </svg>
-          <h3 class="involve-title">Contribute Research</h3>
-          <p class="involve-desc">
-            Help build the evidence base. Contribute studies, data, or analysis
-            that strengthens the case for resource-based alternatives.
-          </p>
-          <a href="#contact" class="btn btn-secondary">Get in Touch</a>
-        </div>
-
-        <div class="involve-card">
-          <svg class="involve-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="32" cy="32" r="30" stroke="#ccdcf5" stroke-width="1.5" opacity="0.4"/>
-            <rect x="20" y="22" width="24" height="20" rx="2" stroke="#ccdcf5" stroke-width="1.5"/>
-            <line x1="26" y1="29" x2="38" y2="29" stroke="#ccdcf5" stroke-width="1.5"/>
-            <line x1="26" y1="34" x2="34" y2="34" stroke="#ccdcf5" stroke-width="1.5"/>
-          </svg>
-          <h3 class="involve-title">Build & Code</h3>
-          <p class="involve-desc">
-            All Resource Lab tools are open source. Join a project, raise issues,
-            or propose entirely new tools that serve the mission.
-          </p>
-          <a href="#" class="btn btn-secondary">View on GitHub</a>
-        </div>
-
-        <div class="involve-card">
-          <svg class="involve-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="32" cy="32" r="30" stroke="#ccdcf5" stroke-width="1.5" opacity="0.4"/>
-            <circle cx="32" cy="26" r="8"  stroke="#ccdcf5" stroke-width="1.5"/>
-            <path d="M16 48 C16 38 48 38 48 48" stroke="#ccdcf5" stroke-width="1.5" fill="none"/>
-          </svg>
-          <h3 class="involve-title">Join the Community</h3>
-          <p class="involve-desc">
-            Connect with a global network of thinkers, makers, and advocates
-            working toward a post-scarcity future. Share ideas, find collaborators.
-          </p>
-          <a href="#contact" class="btn btn-secondary">Join Us</a>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ── Resources ── -->
-  <section id="resources">
-    <div class="container">
-      <p class="section-label">// 04 — Reading & Viewing</p>
-      <h2 class="section-title">Go Deeper</h2>
-      <div class="divider"></div>
-      <p class="section-intro">
-        Essential resources for understanding the Resource Based Economy — from Fresco's
-        foundational works to modern systems thinkers.
-      </p>
-
-      <div class="resources-grid">
-
-        <a href="https://www.thevenusproject.com" target="_blank" class="resource-item">
-          <div class="resource-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>
-            </svg>
-          </div>
-          <div class="resource-text">
-            <p class="resource-type">Website</p>
-            <h4>The Venus Project</h4>
-            <p>Jacque Fresco's life work — the most comprehensive presentation of Resource Based Economy principles, designs, and vision.</p>
-          </div>
-        </a>
-
-        <a href="https://www.thevenusproject.com/store/c/books/" target="_blank" class="resource-item">
-          <div class="resource-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-            </svg>
-          </div>
-          <div class="resource-text">
-            <p class="resource-type">Book</p>
-            <h4>The Best That Money Can't Buy — Jacque Fresco</h4>
-            <p>Fresco's definitive text on a world beyond politics, poverty, and war — a blueprint for an achievable future.</p>
-          </div>
-        </a>
-
-        <a href="https://www.zeitgeistmovie.com" target="_blank" class="resource-item">
-          <div class="resource-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <polygon points="23 7 16 12 23 17 23 7"/>
-              <rect x="1" y="5" width="15" height="14" rx="2"/>
-            </svg>
-          </div>
-          <div class="resource-text">
-            <p class="resource-type">Documentary</p>
-            <h4>Zeitgeist: Moving Forward</h4>
-            <p>Peter Joseph's documentary exploring the failures of the monetary system and the vision of a resource-based alternative.</p>
-          </div>
-        </a>
-
-        <a href="https://files.thevenusproject.com/hotlink-ok/designing_the_future_ebook/Jacque%20Fresco%20-%20Designing%20the%20Future.pdf" target="_blank" class="resource-item">
-          <div class="resource-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-            </svg>
-          </div>
-          <div class="resource-text">
-            <p class="resource-type">Book</p>
-            <h4>Designing the Future — Jacque Fresco</h4>
-            <p>An exploration of how modern science and technology, wisely applied, can create an equitable and sustainable global civilization.</p>
-          </div>
-        </a>
-
-        <a href="#" class="resource-item">
-          <div class="resource-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <circle cx="12" cy="12" r="10"/>
-              <polyline points="12 6 12 12 16 14"/>
-            </svg>
-          </div>
-          <div class="resource-text">
-            <p class="resource-type">Talk / Lecture</p>
-            <h4>Jacque Fresco at the University of Maryland</h4>
-            <p>One of Fresco's most complete recorded lectures — covering social design, human behaviour, and systemic change.</p>
-          </div>
-        </a>
-
-        <a href="#" class="resource-item">
-          <div class="resource-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-            </svg>
-          </div>
-          <div class="resource-text">
-            <p class="resource-type">Community</p>
-            <h4>The RBE Global Network</h4>
-            <p>A worldwide network of local groups, forums, and working teams advancing Resource Based Economy principles in their communities.</p>
-          </div>
-        </a>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ── Contact ── -->
-  <section id="contact">
-    <div class="container">
-      <p class="section-label">// 05 — Connect</p>
-      <h2 class="section-title">Start a Conversation</h2>
-      <div class="divider"></div>
-
-      <div class="contact-inner">
-
-        <div>
-          <div class="newsletter-box">
-            <h3>Stay in the Loop</h3>
-            <p>Receive updates on new projects, collaborator calls, and developments in the RBE space. No noise — only signal.</p>
-            <div class="newsletter-row">
-              <input type="email" placeholder="your@email.com" />
-              <button class="btn btn-primary" style="white-space:nowrap">Subscribe</button>
-            </div>
-          </div>
-
-          <div class="contact-info">
-            <p>Resource Lab is an open initiative. Reach out to collaborate, share ideas, or ask questions about our work.</p>
-            <p>Email: <a href="mailto:kontakt@resourcelab.dk">kontakt@resourcelab.dk</a></p>
-            <p>Based in Copenhagen, Denmark — working globally.</p>
-            <div class="social-links">
-              <a href="#" class="social-link" title="Twitter/X">𝕏</a>
-              <a href="#" class="social-link" title="GitHub">GH</a>
-              <a href="#" class="social-link" title="LinkedIn">in</a>
-            </div>
-          </div>
-        </div>
-
-        <form class="contact-form" onsubmit="return false;">
-          <div class="form-group">
-            <label>Your Name</label>
-            <input type="text" placeholder="Full name" />
-          </div>
-          <div class="form-group">
-            <label>Email Address</label>
-            <input type="email" placeholder="your@email.com" />
-          </div>
-          <div class="form-group">
-            <label>I want to…</label>
-            <select>
-              <option value="">Select a reason</option>
-              <option>Collaborate on a project</option>
-              <option>Contribute research or content</option>
-              <option>Learn more about Resource Lab</option>
-              <option>Propose a new initiative</option>
-              <option>Something else</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Message</label>
-            <textarea placeholder="Tell us about yourself and what you have in mind…"></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary" style="align-self:flex-start">Send Message</button>
-        </form>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ── Footer ── -->
-  <footer>
-    <div class="container">
-      <div style="display:flex;align-items:center;justify-content:center;gap:0.75rem;margin-bottom:0.5rem;">
-        <svg width="14" height="18" viewBox="0 0 200 258" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <polygon points="100,8 6,250 194,250" stroke="#6a8aaa" stroke-width="7" stroke-linejoin="round"/>
-          <polygon points="100,8 52,162 194,250" stroke="#6a8aaa" stroke-width="6" stroke-linejoin="round"/>
-          <polygon points="100,8 110,196 194,250" stroke="#ff8c42" stroke-width="5.5" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <p>
-        © 2026 Resource Lab · <a href="mailto:kontakt@resourcelab.dk">kontakt@resourcelab.dk</a>
-        · Free Source · Built with intention
-      </p>
-      <p style="margin-top:0.5rem; opacity:0.5;">
-        Inspired by the life and work of Jacque Fresco (1916–2017)
-      </p>
-    </div>
-  </footer>
-
-  <!-- ── Mobile Nav Toggle ── -->
-  <script>
-    (function () {
-      const toggle   = document.getElementById('nav-toggle');
-      const links    = document.getElementById('nav-links');
-      const backdrop = document.getElementById('nav-backdrop');
-      const body     = document.body;
-
-      function setMenu(open) {
-        toggle.setAttribute('aria-expanded', String(open));
-        links.classList.toggle('open', open);
-        backdrop.classList.toggle('open', open);
-        body.classList.toggle('menu-open', open);
-      }
-
-      toggle.addEventListener('click', () => {
-        const isOpen = toggle.getAttribute('aria-expanded') === 'true';
-        setMenu(!isOpen);
-      });
-
-      backdrop.addEventListener('click', () => setMenu(false));
-
-      // Close menu when a link is clicked
-      links.querySelectorAll('a').forEach(a => {
-        a.addEventListener('click', () => setMenu(false));
-      });
-
-      // Close on Escape
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') setMenu(false);
-      });
-
-      // Reset menu state when resizing back to desktop
-      window.addEventListener('resize', () => {
-        if (window.innerWidth > 900) setMenu(false);
-      });
-    })();
-  </script>
-
-  <!-- ── Blueprint Canvas Script ── -->
-  <script>
-    const canvas = document.getElementById('blueprint-canvas');
-    const ctx = canvas.getContext('2d');
-    let W, H, cx, cy, t = 0;
-
-    function resize() {
-      W = canvas.width  = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-      cx = W / 2;
-      cy = H / 2;
+  // ── batched ink: groups segments/dots by alpha so each frame is a few strokes ──
+  const BUCKETS = 20;
+  class Ink {
+    constructor(color, width) { this.color = color; this.width = width; this.reset(); }
+    reset() { this.s = Array.from({ length: BUCKETS }, () => []); this.d = Array.from({ length: BUCKETS }, () => []); }
+    line(x1, y1, x2, y2, a) {
+      if (a <= 0.02) return;
+      this.s[Math.min(BUCKETS - 1, Math.round(a * (BUCKETS - 1)))].push(x1, y1, x2, y2);
     }
-
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-
-      // Background fill
-      ctx.fillStyle = '#040d1a';
-      ctx.fillRect(0, 0, W, H);
-
-      const maxR = Math.max(W, H) * 0.72;
-
-      // ── Concentric circles (Fresco city rings) ──
-      const rings = [0.12, 0.22, 0.34, 0.46, 0.56, 0.64, 0.72];
-      rings.forEach((frac, i) => {
-        const r = maxR * frac;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.strokeStyle = i % 2 === 0
-          ? `rgba(204,220,245,${0.06 + i * 0.015})`
-          : `rgba(255,140,66,${0.04 + i * 0.008})`;
-        ctx.lineWidth = i % 2 === 0 ? 1.2 : 0.6;
-        ctx.setLineDash(i % 3 === 0 ? [6, 14] : []);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      });
-
-      // ── Radial spokes ──
-      const spokeCount = 24;
-      for (let i = 0; i < spokeCount; i++) {
-        const angle = (Math.PI * 2 / spokeCount) * i + t * 0.0004;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(
-          cx + Math.cos(angle) * maxR * 0.75,
-          cy + Math.sin(angle) * maxR * 0.75
-        );
-        ctx.strokeStyle = `rgba(204,220,245,${i % 6 === 0 ? 0.1 : 0.035})`;
-        ctx.lineWidth = i % 6 === 0 ? 0.8 : 0.35;
-        ctx.stroke();
-      }
-
-      // ── Sector arcs (city district dividers) ──
-      const sectors = 8;
-      for (let i = 0; i < sectors; i++) {
-        const startAngle = (Math.PI * 2 / sectors) * i + t * 0.0002;
-        const endAngle   = startAngle + (Math.PI * 2 / sectors) * 0.6;
-        const r1 = maxR * 0.34;
-        const r2 = maxR * 0.56;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r1, startAngle, endAngle);
-        ctx.arc(cx, cy, r2, endAngle,   startAngle, true);
-        ctx.closePath();
-        ctx.fillStyle = `rgba(204,220,245,${i % 2 === 0 ? 0.018 : 0.009})`;
-        ctx.fill();
-      }
-
-      // ── Rotating outer dashes ──
-      const dashRings = [0.46, 0.64];
-      dashRings.forEach((frac, di) => {
-        const r = maxR * frac;
-        const dashCount = 48 + di * 16;
-        for (let i = 0; i < dashCount; i++) {
-          const angle = (Math.PI * 2 / dashCount) * i + t * (di % 2 === 0 ? 0.0005 : -0.0003);
-          const ax = cx + Math.cos(angle) * r;
-          const ay = cy + Math.sin(angle) * r;
+    dot(x, y, r, a) {
+      if (a <= 0.02 || r <= 0.2) return;
+      this.d[Math.min(BUCKETS - 1, Math.round(a * (BUCKETS - 1)))].push(x, y, r);
+    }
+    flush(ctx) {
+      ctx.strokeStyle = this.color; ctx.fillStyle = this.color; ctx.lineWidth = this.width; ctx.lineCap = 'round';
+      for (let b = 1; b < BUCKETS; b++) {
+        const s = this.s[b], d = this.d[b];
+        if (s.length) {
+          ctx.globalAlpha = b / (BUCKETS - 1);
           ctx.beginPath();
-          ctx.arc(ax, ay, 1.2, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(204,220,245,0.35)`;
+          for (let i = 0; i < s.length; i += 4) { ctx.moveTo(s[i], s[i+1]); ctx.lineTo(s[i+2], s[i+3]); }
+          ctx.stroke();
+        }
+        if (d.length) {
+          ctx.globalAlpha = b / (BUCKETS - 1);
+          ctx.beginPath();
+          for (let i = 0; i < d.length; i += 3) {
+            const r = d[i+2];
+            if (r < 1.8) ctx.rect(d[i] - r * 0.9, d[i+1] - r * 0.9, r * 1.8, r * 1.8);   // tiny dots: squares are far cheaper
+            else { ctx.moveTo(d[i] + r, d[i+1]); ctx.arc(d[i], d[i+1], r, 0, TAU); }
+          }
           ctx.fill();
         }
-      });
-
-      // ── Central core glow ──
-      const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.12);
-      grd.addColorStop(0,   'rgba(204,220,245,0.14)');
-      grd.addColorStop(0.5, 'rgba(100,140,210,0.04)');
-      grd.addColorStop(1,   'rgba(0,0,0,0)');
-      ctx.beginPath();
-      ctx.arc(cx, cy, maxR * 0.12, 0, Math.PI * 2);
-      ctx.fillStyle = grd;
-      ctx.fill();
-
-      // ── Cross-hatch grid (blueprint feel) ──
-      ctx.strokeStyle = 'rgba(204,220,245,0.025)';
-      ctx.lineWidth = 0.5;
-      const gridStep = 60;
-      for (let x = 0; x < W; x += gridStep) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
       }
-      for (let y = 0; y < H; y += gridStep) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-      }
-
-      t++;
-      requestAnimationFrame(draw);
+      this.reset();
     }
+  }
+  const thin   = new Ink(LINE, 0.8);
+  const fine   = new Ink(LINE, 0.6);
+  const warm   = new Ink(ACCENT, 1.1);
+  const glow   = new Ink(ACCENT, 4);
 
-    window.addEventListener('resize', resize);
-    resize();
-    draw();
-  </script>
+  // ═══════════════════════════ PATTERNS ═══════════════════════════
+  // Each pattern draws a frame from τ (time in "steps"); f = fract(τ) drives a
+  // self-similar zoom, so frame(f=1) equals frame(f=0) and the loop is seamless.
 
+  // 01 — Golden gnomon: the logo's triangle spiral, zooming forever
+  const gnomon = (() => {
+    const S = Math.tan(Math.PI / 10);
+    const A = [0, 0], B = [-S, 1], C = [S, 1];
+    const a = cdiv(csub(C, B), csub(B, A));                  // ×1/φ, turn 108°
+    const O = cdiv(csub(B, cmul(a, A)), csub([1, 0], a));    // the eye
+    const AO = csub(A, O);
+    const P = (u) => cadd(O, cmul(AO, cpow(a, u)));
+    return {
+      name: 'Golden Gnomon', note: '÷φ · turn 108°', period: 8,
+      draw(c, τ) {
+        const f = fract(τ), base = Math.floor(τ);
+        const U = c.R * 0.78;
+        const copies = 5;
+        for (let m = 0; m < copies; m++) {
+          const rot = m * TAU / copies, cr = Math.cos(rot), sr = Math.sin(rot);
+          const X = (p) => c.cx + ((p[0] - O[0]) * cr - (p[1] - O[1]) * sr) * U;
+          const Y = (p) => c.cy + ((p[0] - O[0]) * sr + (p[1] - O[1]) * cr) * U;
+          const main = m === 0;
+          for (let j = -7; j < 22; j++) {
+            const u = j - f, p = P(u), q = P(u + 2);
+            const x1 = X(p), y1 = Y(p), x2 = X(q), y2 = Y(q);
+            const len = Math.hypot(x2 - x1, y2 - y1);
+            const al = smooth(3, 20, len) * (1 - smooth(c.half * 1.6, c.half * 3.2, len)) * (main ? 0.6 : 0.3);
+            thin.line(x1, y1, x2, y2, al);
+            const r = Math.min(3, 0.6 + len / 140);
+            const id = j + base;
+            (id % 3 === 0 && main ? warm : thin).dot(x1, y1, r, al * 1.6);
+          }
+          if (main) {
+            let prev = P(-3);
+            for (let v = -3 + 0.04; v < 12; v += 0.04) {
+              const cur = P(v);
+              const al = smooth(-3, -1, v) * (1 - smooth(7, 11, v));
+              const x1 = X(prev), y1 = Y(prev), x2 = X(cur), y2 = Y(cur);
+              warm.line(x1, y1, x2, y2, 0.6 * al); glow.line(x1, y1, x2, y2, 0.08 * al);
+              prev = cur;
+            }
+          }
+        }
+      }
+    };
+  })();
+
+  // 02 — Penrose bloom: golden triangles subdividing as they expand
+  const penrose = (() => {
+    const wheel = () => {
+      const t = [];
+      for (let i = 0; i < 10; i++) {
+        let B = [Math.cos((2*i - 1) * Math.PI / 10), Math.sin((2*i - 1) * Math.PI / 10)];
+        let C = [Math.cos((2*i + 1) * Math.PI / 10), Math.sin((2*i + 1) * Math.PI / 10)];
+        if (i % 2 === 0) [B, C] = [C, B];
+        t.push([0, [0, 0], B, C]);
+      }
+      return t;
+    };
+    const subdivide = (ts) => {
+      const o = [];
+      for (const [k, A, B, C] of ts) {
+        if (k === 0) { const P = lerp(A, B, 1 / PHI); o.push([0, C, P, B], [1, P, C, A]); }
+        else { const Q = lerp(B, A, 1 / PHI), R = lerp(B, C, 1 / PHI); o.push([1, R, C, A], [1, Q, R, B], [0, R, Q, A]); }
+      }
+      return o;
+    };
+    // de-duplicated edge + vertex lists per level, as flat Float32Arrays
+    const pack = (ts) => {
+      const ek = new Map(), vk = new Map();
+      const key = (p) => Math.round(p[0] * 1e5) + ',' + Math.round(p[1] * 1e5);
+      for (const [, A, B, C] of ts) {
+        for (const [p, q] of [[A, B], [B, C], [C, A]]) {
+          const k1 = key(p), k2 = key(q), k = k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1;
+          if (!ek.has(k)) ek.set(k, [p[0], p[1], q[0], q[1]]);
+        }
+        for (const p of [A, B, C]) { const k = key(p); if (!vk.has(k)) vk.set(k, p); }
+      }
+      return { e: Float32Array.from([...ek.values()].flat()), v: Float32Array.from([...vk.values()].flat()) };
+    };
+    const levels = [];
+    let tri = wheel();
+    const ensure = (n) => { while (levels.length <= n) { levels.push(pack(tri)); tri = subdivide(tri); } };
+    return {
+      name: 'Penrose Bloom', note: '2 subdivisions = ×φ² · 36°', period: 14,
+      draw(c, τ) {
+        const f = fract(τ);
+        const U = c.half * 1.12;                                       // wheel radius covers the screen
+        const n = Math.max(3, Math.round(Math.log(U / 100) / Math.log(PHI)));
+        ensure(n + 2);
+        const sc = U * Math.pow(PHI, 2 * f), rot = (Math.PI / 5) * f;  // ×φ², turn 36° per cycle
+        const cr = Math.cos(rot) * sc, sr = Math.sin(rot) * sc;
+        const W = c.W, H = c.H, cx = c.cx, cy = c.cy, pad = 40;
+        const weights = [1, smooth(0, 0.5, f), smooth(0.5, 1, f)];
+        for (let L = 0; L < 3; L++) {
+          const w = weights[L]; if (w <= 0.01) continue;
+          const { e, v } = levels[n + L];
+          const al = 0.42 * w;
+          for (let i = 0; i < e.length; i += 4) {
+            const x1 = cx + e[i] * cr - e[i+1] * sr, y1 = cy + e[i] * sr + e[i+1] * cr;
+            const x2 = cx + e[i+2] * cr - e[i+3] * sr, y2 = cy + e[i+2] * sr + e[i+3] * cr;
+            if ((x1 < -pad && x2 < -pad) || (x1 > W + pad && x2 > W + pad) || (y1 < -pad && y2 < -pad) || (y1 > H + pad && y2 > H + pad)) continue;
+            fine.line(x1, y1, x2, y2, al);
+          }
+          const dr = 1.3;
+          for (let i = 0; i < v.length; i += 2) {
+            const x = cx + v[i] * cr - v[i+1] * sr, y = cy + v[i] * sr + v[i+1] * cr;
+            if (x < -pad || x > W + pad || y < -pad || y > H + pad) continue;
+            fine.dot(x, y, dr, 0.7 * w);
+          }
+        }
+        // the sun at the centre
+        warm.dot(cx, cy, 2.2, 0.9);
+      }
+    };
+  })();
+
+  // 03 — Phyllotaxis: seeds at the golden angle, drifting outward
+  const phyllo = {
+    name: 'Phyllotaxis', note: 'golden angle 137.508°', period: 18,
+    draw(c, τ) {
+      const f = fract(τ), base = Math.floor(τ);
+      const sp = Math.max(17, Math.min(22, c.half / 42));
+      const N = Math.ceil(Math.pow(c.half * 1.05 / sp, 2));
+      const xs = new Float32Array(N + 1), ys = new Float32Array(N + 1), al = new Float32Array(N + 1);
+      for (let k = 0; k <= N; k++) {
+        const u = k + f, r = sp * Math.sqrt(u), th = u * GA + 0.0;
+        xs[k] = c.cx + r * Math.cos(th); ys[k] = c.cy + r * Math.sin(th);
+        al[k] = smooth(0, 6, u) * (1 - smooth(c.half * 0.8, c.half * 1.05, r));
+      }
+      const FIB = [5, 8, 13, 21, 34, 55, 89, 144, 233];
+      for (let k = 0; k <= N; k++) {
+        if (al[k] <= 0.02) continue;
+        // link to the two nearest Fibonacci-offset neighbours (the visible spirals)
+        let b1 = -1, d1 = 1e9, b2 = -1, d2 = 1e9;
+        for (const F of FIB) {
+          const j = k + F; if (j > N) break;
+          const d = Math.hypot(xs[j] - xs[k], ys[j] - ys[k]);
+          if (d < d1) { b2 = b1; d2 = d1; b1 = j; d1 = d; } else if (d < d2) { b2 = j; d2 = d; }
+        }
+        if (b1 >= 0) thin.line(xs[k], ys[k], xs[b1], ys[b1], 0.38 * Math.min(al[k], al[b1]));
+        if (b2 >= 0) thin.line(xs[k], ys[k], xs[b2], ys[b2], 0.22 * Math.min(al[k], al[b2]));
+        const id = k - base;
+        if (id % 21 === 0) { warm.dot(xs[k], ys[k], 2, al[k]); glow.dot(xs[k], ys[k], 6, 0.12 * al[k]); }
+        else thin.dot(xs[k], ys[k], 1.3, 0.8 * al[k]);
+      }
+    }
+  };
+
+  // 04 — Pentaflake: Dürer's pentagon fractal, each pentagon = 6 pentagons at 1/φ²
+  const pentaflake = {
+    name: 'Pentaflake', note: 'six copies at 1/φ² · fractal', period: 12,
+    draw(c, τ) {
+      const f = fract(τ), base = Math.floor(τ);
+      const s = 1 / (PHI * PHI);
+      const W = c.W, H = c.H;
+      const minR = 12, R0 = c.half * 0.95;
+      const UP = 2;                                   // start this many levels above, to fill the corners
+      let r = R0 * Math.pow(PHI, 2 * f) * Math.pow(PHI, 2 * UP);
+      let th = -Math.PI / 2 + f * Math.PI / 5 - UP * Math.PI;
+      const pent = (x, y, r, th, al, ink, w) => {
+        let px = x + r * Math.cos(th), py = y + r * Math.sin(th);
+        for (let i = 1; i <= 5; i++) {
+          const a = th + i * TAU / 5, qx = x + r * Math.cos(a), qy = y + r * Math.sin(a);
+          ink.line(px, py, qx, qy, al * w); px = qx; py = qy;
+        }
+      };
+      const rec = (x, y, r, th, depth, chainLevel) => {
+        if (x + r < -20 || x - r > W + 20 || y + r < -20 || y - r > H + 20) return;
+        const al = smooth(minR, minR * 3.2, r) * (1 - smooth(c.half * 0.9, c.half * 1.8, r));
+        if (al > 0.02) {
+          pent(x, y, r, th, al, thin, 0.42);
+          if (r > 22) for (let i = 0; i < 5; i++) {
+            const a = th + i * TAU / 5;
+            thin.dot(x + r * Math.cos(a), y + r * Math.sin(a), Math.min(2.4, 0.6 + r / 160), 0.9 * al);
+          }
+          // a pentagram in the pentagons along the central chain
+          if (chainLevel !== null && ((chainLevel + base) % 2 === 0)) {
+            for (let i = 0; i < 5; i++) {
+              const a1 = th + i * TAU / 5, a2 = th + (i + 2) * TAU / 5;
+              warm.line(x + r * Math.cos(a1), y + r * Math.sin(a1), x + r * Math.cos(a2), y + r * Math.sin(a2), 0.5 * al);
+            }
+          }
+        }
+        const cr = r * s;
+        if (cr < minR) return;
+        rec(x, y, cr, th + Math.PI, depth + 1, chainLevel === null ? null : chainLevel + 1);
+        for (let i = 0; i < 5; i++) {
+          const a = th + i * TAU / 5;
+          rec(x + (r - cr) * Math.cos(a), y + (r - cr) * Math.sin(a), cr, th, depth + 1, null);
+        }
+      };
+      rec(c.cx, c.cy, r, th, 0, -UP);
+    }
+  };
+
+  // 05 — Golden rectangle: square + smaller golden rectangle, forever
+  const rectangle = (() => {
+    const a = [0, -1 / PHI];                    // ×1/φ, turn −90°
+    const b = [1, 1];
+    const O = cdiv(b, csub([1, 0], a));
+    const fmap = (z, k) => { const ak = cpow(a, k); return cadd(O, cmul(ak, csub(z, O))); };
+    const rect = [[0, 0], [PHI, 0], [PHI, 1], [0, 1]];
+    const arc = []; for (let i = 0; i <= 24; i++) { const t = Math.PI - (i / 24) * Math.PI / 2; arc.push([1 + Math.cos(t), Math.sin(t)]); }
+    return {
+      name: 'Golden Rectangle', note: 'square + rectangle ÷ φ', period: 9,
+      draw(c, τ) {
+        const f = fract(τ), base = Math.floor(τ);
+        const U = c.R * 1.15;
+        for (let m = 0; m < 2; m++) {
+          const sgn = m ? -1 : 1;
+          const X = (p) => c.cx + sgn * (p[0] - O[0]) * U, Y = (p) => c.cy - sgn * (p[1] - O[1]) * U;
+          for (let j = -5; j < 20; j++) {
+            const kk = j - f;
+            const pts = rect.map((p) => fmap(p, kk));
+            const size = Math.pow(PHI, -kk) * U;
+            const al = smooth(4, 30, size) * (1 - smooth(c.R * 2.5, c.R * 5, size)) * (m ? 0.35 : 0.6);
+            if (al <= 0.01) continue;
+            for (let i = 0; i < 4; i++) {
+              const p = pts[i], q = pts[(i + 1) % 4];
+              thin.line(X(p), Y(p), X(q), Y(q), al);
+            }
+            thin.dot(X(pts[0]), Y(pts[0]), Math.min(2.6, 0.7 + size / 300), al * 1.4);
+            // quarter arc of the golden spiral in this square
+            const id = j + base;
+            let prev = fmap(arc[0], kk);
+            for (let i = 1; i < arc.length; i++) {
+              const cur = fmap(arc[i], kk);
+              warm.line(X(prev), Y(prev), X(cur), Y(cur), (m ? 0.35 : 0.8) * al);
+              if (!m) glow.line(X(prev), Y(prev), X(cur), Y(cur), 0.07 * al);
+              prev = cur;
+            }
+            if (id % 4 === 0) {               // the square's diagonal, every few levels
+              const p = pts[0], q = fmap([1, 1], kk);
+              fine.line(X(p), Y(p), X(q), Y(q), 0.25 * al);
+            }
+          }
+        }
+      }
+    };
+  })();
+
+  // 06 — φ rings: radii in powers of φ, 21 nodes each, woven together
+  const rings = {
+    name: 'φ Rings', note: 'radii φⁿ · 21 nodes', period: 7,
+    draw(c, τ) {
+      const f = fract(τ), base = Math.floor(τ);
+      const R1 = c.half * 1.2, M = 21;
+      const ringPts = [];
+      for (let k = -1; k < 14; k++) {
+        const s = k - f;
+        const r = R1 * Math.pow(PHI, -s);
+        const off = s * GA * 0.25;
+        const pts = [];
+        for (let i = 0; i < M; i++) { const a = off + i * TAU / M; pts.push([c.cx + r * Math.cos(a), c.cy + r * Math.sin(a)]); }
+        ringPts.push({ r, pts, id: k + base, al: smooth(8, 40, r) * (1 - smooth(c.half * 1.05, c.half * 1.45, r)) });
+      }
+      for (let q = 0; q < ringPts.length; q++) {
+        const { r, pts, al, id } = ringPts[q];
+        if (al <= 0.01) continue;
+        const ink = id % 5 === 0 ? warm : thin;
+        for (let i = 0; i < M; i++) {
+          const p = pts[i], n = pts[(i + 1) % M];
+          ink.line(p[0], p[1], n[0], n[1], (ink === warm ? 0.45 : 0.3) * al);
+          const nx = ringPts[q + 1];
+          if (nx) {
+            const am = Math.min(al, nx.al);
+            const a1 = nx.pts[i], a2 = nx.pts[(i + 1) % M];
+            thin.line(p[0], p[1], a1[0], a1[1], 0.28 * am);
+            fine.line(p[0], p[1], a2[0], a2[1], 0.18 * am);
+          }
+          thin.dot(p[0], p[1], Math.min(2.4, 0.6 + r / 300), 0.85 * al);
+        }
+      }
+    }
+  };
+
+  const PATTERNS = [penrose, gnomon, phyllo, pentaflake, rectangle, rings];
+
+  // ═══════════════════════════ RUNTIME ═══════════════════════════
+  const canvas = document.getElementById('field');
+  const ctx = canvas.getContext('2d');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const view = { W: 0, H: 0, cx: 0, cy: 0, R: 0, half: 0 };
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  let current = 0, clock = 0, last = 0, dprCap = 2, slow = 0;
+  const CYCLE = 20;                 // seconds each pattern stays before moving on
+  let shown = 0, paused = false;
+
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
+    view.W = window.innerWidth; view.H = window.innerHeight;
+    canvas.width = Math.round(view.W * dpr); canvas.height = Math.round(view.H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    view.R = Math.min(view.W, view.H) * 0.5;
+    view.half = Math.hypot(view.W, view.H) * 0.5;
+    render();
+  };
+
+  const render = () => {
+    const p = PATTERNS[current];
+    mouse.x += (mouse.tx - mouse.x) * 0.04; mouse.y += (mouse.ty - mouse.y) * 0.04;
+    view.cx = view.W / 2 - mouse.x * 18; view.cy = view.H / 2 - mouse.y * 18;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1; ctx.fillStyle = BG; ctx.fillRect(0, 0, view.W, view.H);
+    const τ = reduce.matches ? 0.35 : clock / p.period;
+    p.draw(view, τ);
+    ctx.globalCompositeOperation = 'lighten';      // overlapping lines never double up
+    glow.flush(ctx); fine.flush(ctx); thin.flush(ctx); warm.flush(ctx);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  };
+
+  const loop = (now) => {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+    last = now; clock += dt;
+    // auto-advance through the patterns
+    if (!paused && !canvas.classList.contains('fading')) { shown += dt; if (shown > CYCLE) select(current + 1); }
+    // if frames keep running long, drop to 1× resolution once
+    if (dt > 0.03) slow++; else slow = Math.max(0, slow - 1);
+    if (slow > 90 && dprCap > 1) { dprCap = 1; resize(); }
+    render();
+    if (!reduce.matches) requestAnimationFrame(loop);
+  };
+
+  // pattern selector
+  const nav = document.getElementById('patterns');
+  PATTERNS.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = `<span class="dot"></span><span class="tip">${p.name}<em>${p.note}</em></span>`;
+    b.setAttribute('aria-label', p.name);
+    b.addEventListener('click', () => select(i));
+    nav.appendChild(b);
+  });
+  let tipTimer = 0;
+  const select = (i, instant) => {
+    i = (i + PATTERNS.length) % PATTERNS.length;
+    shown = 0;
+    [...nav.children].forEach((b, j) => b.setAttribute('aria-pressed', j === i ? 'true' : 'false'));
+    nav.classList.add('show-active'); clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => nav.classList.remove('show-active'), 2200);
+    try { history.replaceState(null, '', '#' + String(i + 1).padStart(2, '0')); } catch (e) {}
+    if (instant || i === current) { current = i; render(); return; }
+    canvas.classList.add('fading');
+    setTimeout(() => { current = i; clock = 0; render(); canvas.classList.remove('fading'); }, 600);
+  };
+  nav.addEventListener('pointerenter', () => { paused = true; });
+  nav.addEventListener('pointerleave', () => { paused = false; });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') select(current + 1);
+    if (e.key === 'ArrowLeft') select(current - 1);
+  });
+  window.addEventListener('pointermove', (e) => {
+    mouse.tx = e.clientX / view.W - 0.5; mouse.ty = e.clientY / view.H - 0.5;
+  });
+
+  // logo mark: the golden triangle with its first subdivisions
+  (() => {
+    const svg = document.getElementById('mark');
+    const S = Math.tan(Math.PI / 10);
+    const P = [[0, 0], [-S, 1], [S, 1]];
+    for (let k = 0; k < 7; k++) P.push(lerp(P[k], P[k + 2], 1 / PHI));
+    let d = `M${P[0]} L${P[1]} L${P[2]} Z`;
+    for (let k = 1; k < 8; k++) d += ` M${P[k]} L${P[k + 2]}`;
+    svg.innerHTML = `<path d="${d}" fill="none" stroke="${LINE}" stroke-width="0.022" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<circle cx="${P[9][0]}" cy="${P[9][1]}" r="0.025" fill="${ACCENT}"/>`;
+  })();
+
+  const fromHash = parseInt((location.hash || '').replace('#', ''), 10);
+  current = fromHash >= 1 && fromHash <= PATTERNS.length ? fromHash - 1 : 0;
+  window.addEventListener('resize', resize);
+  resize();
+  select(current, true);
+  if (!reduce.matches) requestAnimationFrame(loop);
+  reduce.addEventListener && reduce.addEventListener('change', () => { last = 0; if (!reduce.matches) requestAnimationFrame(loop); else render(); });
+
+  // rotating statements above and below the title
+  (() => {
+    const MESSAGES = [
+      ['Beyond Money', 'Exploring systems where access to resources is decoupled from profit and speculation.'],
+      ['Technology in Service', 'Applying science and automation to eliminate drudgery and expand human potential.'],
+      ['Systems Thinking', 'Designing holistic solutions that account for ecological, social, and civilisational complexity.'],
+      ['Open Collaboration', 'Building openly, sharing freely, and inviting global participation.'],
+    ];
+    const HOLD = 5000, FADE = 700;          // 4 × 5 s = one full round per background pattern
+    const head = document.getElementById('msgHead'), body = document.getElementById('msgBody');
+    let m = 0;
+    const show = (i) => { head.innerHTML = `<i>✦</i>${MESSAGES[i][0]}<i>✦</i>`; body.textContent = MESSAGES[i][1]; };
+    setInterval(() => {
+      if (document.hidden) return;
+      m = (m + 1) % MESSAGES.length;
+      if (reduce.matches) { show(m); return; }
+      head.classList.add('out'); body.classList.add('out');
+      setTimeout(() => { show(m); head.classList.remove('out'); body.classList.remove('out'); }, FADE);
+    }, HOLD);
+  })();
+
+  // test hook: draw pattern i at τ
+  window.__phi = { draw(i, τ) { current = i; const p = PATTERNS[i]; clock = τ * p.period; render(); }, PATTERNS };
+})();
+</script>
 </body>
 </html>
