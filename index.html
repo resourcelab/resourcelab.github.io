@@ -50,10 +50,10 @@
   .rise:nth-child(4) { animation-delay: .45s } .rise:nth-child(5) { animation-delay: .6s }
   @keyframes rise { to { opacity: 1; transform: none; } }
 
-  .mark { width: 30px; height: 46px; margin-bottom: 1.6rem; overflow: visible; }
+  .mark { width: 30px; height: 46px; margin-bottom: 21px; overflow: visible; }
   .eyebrow {
     font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.32em; text-transform: uppercase;
-    color: var(--muted); margin-bottom: 1.1rem;
+    color: var(--muted); margin-bottom: 21px;
   }
   .eyebrow i { font-style: normal; color: var(--accent); }
   .eyebrow i:first-child { margin-right: .6em; }
@@ -72,13 +72,13 @@
     color: var(--text);
   }
   .tagline {
-    margin-top: 1rem; font-weight: 300; font-size: clamp(1rem, 2vw, 1.15rem); color: var(--muted);
+    margin-top: 21px; font-weight: 300; font-size: clamp(1rem, 2vw, 1.15rem); color: var(--muted);
     max-width: 44ch; line-height: 1.6;
     min-height: 3.2em;                  /* room for two lines, so the button never jumps */
   }
   @media (max-width: 520px) { .tagline { min-height: 4.8em; } }
   .enter {
-    margin-top: 2.4rem; display: inline-block; padding: 0.85rem 2.3rem;
+    margin-top: 34px; display: inline-block; padding: 0.85rem 2.3rem;
     font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase;
     color: #1a0d03; background: var(--accent); text-decoration: none; border-radius: 2px;
     box-shadow: 0 0 0 0 rgba(255,140,66,0.0);
