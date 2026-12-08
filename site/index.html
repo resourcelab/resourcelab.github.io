@@ -99,9 +99,9 @@
 
   /* ── hero ── */
   .hero { position: relative; min-height: min(100svh, 920px); display: flex; align-items: center; overflow: hidden; }
-  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero phi-vortex { position: absolute; inset: 0; display: block; }
   .hero .veil { position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(3,10,20,.92) 0, rgba(3,10,20,.75) 45%, rgba(3,10,20,.2) 100%),
+    background: radial-gradient(ellipse 58% 50% at 50% 50%, rgba(3,10,20,.88) 0, rgba(3,10,20,.6) 50%, rgba(3,10,20,.1) 100%),
                 linear-gradient(to bottom, transparent 70%, var(--bg) 100%); }
   .hero .wrap { position: relative; z-index: 2; text-align: center; padding-top: 68px; }
   .hero .label { display: inline-block; margin-bottom: var(--s4); color: var(--muted); }
@@ -276,7 +276,7 @@
 <main id="top">
 <!-- ═════════ HERO ═════════ -->
 <section class="hero" aria-label="Introduction">
-  <canvas id="heroField" aria-hidden="true"></canvas>
+  <phi-vortex></phi-vortex>
   <div class="veil" aria-hidden="true"></div>
   <div class="wrap">
     <p class="label reveal"><i>✦</i>Experimental hub for the Resource Based Economy<i>✦</i></p>
@@ -802,6 +802,108 @@
 
 </script>
 <script>
+/* <phi-vortex> — numbered points one golden angle (137.5°) apart, spiralling down a
+   tunnel into a dark centre, joined by thin chords into a web. Fibonacci numbers glow.
+   Points recede continuously, so the motion never restarts. */
+(() => {
+  const PHI = (1 + Math.sqrt(5)) / 2, TAU = Math.PI * 2, GA = TAU * (1 - 1 / PHI);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const FIB = new Set([1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987]);
+  const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+
+  class PhiVortex extends HTMLElement {
+    connectedCallback() {
+      if (this.cv) return;
+      this.setAttribute('aria-hidden', 'true');
+      this.cv = document.createElement('canvas');
+      this.cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
+      this.appendChild(this.cv); this.ctx = this.cv.getContext('2d');
+      this.time = 0; this.last = 0;
+      new ResizeObserver(() => this.resize()).observe(this);
+      new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; if (this.visible) this.kick(); }).observe(this);
+      this.resize();
+    }
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75), r = this.getBoundingClientRect();
+      this.W = r.width; this.H = r.height;
+      this.cv.width = Math.round(r.width * dpr); this.cv.height = Math.round(r.height * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.N = this.W < 700 ? 260 : 420;            // points in the tunnel
+      this.buf = new Float32Array(this.N * 5);
+      this.draw();
+    }
+    kick() { if (!this.raf && !reduce.matches) this.raf = requestAnimationFrame((n) => this.loop(n)); }
+    loop(now) {
+      this.raf = 0;
+      const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0; this.last = now;
+      this.time += dt; this.draw();
+      if (this.visible) this.kick(); else this.last = 0;
+    }
+    draw() {
+      const { ctx, W, H, N, buf } = this; if (!W) return;
+      const t = reduce.matches ? 40 : this.time;
+      const s = t * 2.2;                             // points recede: 2.2 indices per second
+      const spin = t * 0.035;
+      const cx = W / 2, cy = H / 2;
+      const F = Math.min(W, H) * 0.55;              // focal length
+      const R0 = 1.25, dz = 0.055, zNear = 0.32;    // tunnel radius, spacing in depth, near plane
+      const top = Math.floor(s) + N;                // newest (nearest) index
+      ctx.clearRect(0, 0, W, H);
+      // project: index n sits at depth z = zNear + (s - n + N)·dz  → larger n = nearer
+      for (let i = 0; i < N; i++) {
+        const n = top - i;
+        const z = zNear + (s - n + N) * dz;
+        const rad = R0 * (0.55 + 0.9 * ((n * PHI) % 1));          // golden-sequence radius variation
+        const th = n * GA + spin;
+        const p = F / z;
+        const o = i * 5;
+        buf[o] = cx + Math.cos(th) * rad * p;
+        buf[o + 1] = cy + Math.sin(th) * rad * p;
+        buf[o + 2] = z;
+        // fade in near the camera, fade out deep in the vortex
+        buf[o + 3] = smooth(zNear, zNear + 0.5, z) * (1 - smooth(N * dz * 0.3, N * dz * 0.95, z));
+        buf[o + 4] = n;
+      }
+      // chords: each point to its golden-angle neighbours n+1, n+2 and n+5
+      ctx.lineWidth = 0.6; ctx.strokeStyle = '#ccdcf5';
+      const BUCK = 12, paths = Array.from({ length: BUCK }, () => []);
+      for (let i = 0; i < N; i++) {
+        const o = i * 5, a = buf[o + 3]; if (a < 0.02) continue;
+        for (const [k, w] of [[1, 0.32], [2, 0.18], [5, 0.12]]) {
+          const j = i - k; if (j < 0) continue;      // j is the point with index n + k
+          const q = j * 5, al = Math.min(a, buf[q + 3]) * w;
+          if (al < 0.01) continue;
+          paths[Math.min(BUCK - 1, Math.round(al / 0.32 * (BUCK - 1)))].push(buf[o], buf[o + 1], buf[q], buf[q + 1]);
+        }
+      }
+      for (let b = 1; b < BUCK; b++) {
+        const L = paths[b]; if (!L.length) continue;
+        ctx.globalAlpha = 0.32 * b / (BUCK - 1); ctx.beginPath();
+        for (let i = 0; i < L.length; i += 4) { ctx.moveTo(L[i], L[i + 1]); ctx.lineTo(L[i + 2], L[i + 3]); }
+        ctx.stroke();
+      }
+      // numbers: size from depth; Fibonacci numbers in the accent colour
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let i = 0; i < N; i++) {
+        const o = i * 5, a = buf[o + 3], z = buf[o + 2];
+        const size = Math.min(15, 8.5 * Math.sqrt(1.1 / z));   // gentler shrink, so mid-depth points keep their numbers
+        if (a < 0.06 || size < 5.2) continue;
+        const label = ((buf[o + 4] % 987) + 987) % 987 + 1;
+        const fib = FIB.has(label);
+        ctx.globalAlpha = Math.min(1, a * (fib ? 1 : 0.75));
+        ctx.fillStyle = fib ? '#ff8c42' : '#e6eef9';
+        ctx.font = `${fib ? 500 : 400} ${size.toFixed(1)}px 'JetBrains Mono', ui-monospace, monospace`;
+        ctx.fillText(label, buf[o], buf[o + 1]);
+      }
+      ctx.globalAlpha = 1;
+    }
+    disconnectedCallback() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; }
+  }
+  if (!customElements.get('phi-vortex')) customElements.define('phi-vortex', PhiVortex);
+})();
+
+</script>
+<script>
 (() => {
   'use strict';
   const PHI = (1 + Math.sqrt(5)) / 2, TAU = Math.PI * 2;
@@ -857,64 +959,6 @@
     const sel = document.getElementById('cReason'); sel.value = a.dataset.reason;
   }));
 
-  // ── hero background: Penrose bloom (golden triangles subdividing as they expand) ──
-  const canvas = document.getElementById('heroField'), ctx = canvas.getContext('2d');
-  const wheel = () => { const t = []; for (let i = 0; i < 10; i++) {
-    let B = [Math.cos((2*i - 1) * Math.PI / 10), Math.sin((2*i - 1) * Math.PI / 10)], C = [Math.cos((2*i + 1) * Math.PI / 10), Math.sin((2*i + 1) * Math.PI / 10)];
-    if (i % 2 === 0) [B, C] = [C, B]; t.push([0, [0, 0], B, C]); } return t; };
-  const subdivide = (ts) => { const o = []; for (const [k, A, B, C] of ts) {
-    if (k === 0) { const Pp = lerp(A, B, 1 / PHI); o.push([0, C, Pp, B], [1, Pp, C, A]); }
-    else { const Q = lerp(B, A, 1 / PHI), R = lerp(B, C, 1 / PHI); o.push([1, R, C, A], [1, Q, R, B], [0, R, Q, A]); } } return o; };
-  const pack = (ts) => { const ek = new Map(), vk = new Map(); const key = (p) => Math.round(p[0] * 1e5) + ',' + Math.round(p[1] * 1e5);
-    for (const [, A, B, C] of ts) { for (const [p, q] of [[A, B], [B, C], [C, A]]) { const k1 = key(p), k2 = key(q), k = k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1; if (!ek.has(k)) ek.set(k, [p[0], p[1], q[0], q[1]]); }
-      for (const p of [A, B, C]) { const k = key(p); if (!vk.has(k)) vk.set(k, p); } }
-    return { e: Float32Array.from([...ek.values()].flat()), v: Float32Array.from([...vk.values()].flat()) }; };
-  const levels = []; let tri = wheel();
-  const ensure = (n) => { while (levels.length <= n) { levels.push(pack(tri)); tri = subdivide(tri); } };
-  let W = 0, H = 0, visible = true, clock = 0, last = 0;
-  const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    W = canvas.clientWidth; H = canvas.clientHeight;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw();
-  };
-  const draw = () => {
-    const f = reduce.matches ? 0.3 : (clock / 16) % 1;
-    const half = Math.hypot(W, H) / 2, U = half * 1.12;
-    const n = Math.max(3, Math.round(Math.log(U / 100) / Math.log(PHI))); ensure(n + 2);
-    const sc = U * Math.pow(PHI, 2 * f), rot = (Math.PI / 5) * f, cr = Math.cos(rot) * sc, sr = Math.sin(rot) * sc;
-    const cx = W / 2, cy = H / 2, pad = 30;
-    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#030a14'; ctx.fillRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'lighten'; ctx.strokeStyle = '#ccdcf5'; ctx.fillStyle = '#ccdcf5'; ctx.lineWidth = 0.6;
-    const wts = [1, smooth(0, 0.5, f), smooth(0.5, 1, f)];
-    for (let L = 0; L < 3; L++) {
-      const w = wts[L]; if (w < 0.01) continue;
-      const { e, v } = levels[n + L];
-      ctx.globalAlpha = 0.3 * w; ctx.beginPath();
-      for (let i = 0; i < e.length; i += 4) {
-        const x1 = cx + e[i] * cr - e[i+1] * sr, y1 = cy + e[i] * sr + e[i+1] * cr, x2 = cx + e[i+2] * cr - e[i+3] * sr, y2 = cy + e[i+2] * sr + e[i+3] * cr;
-        if ((x1 < -pad && x2 < -pad) || (x1 > W + pad && x2 > W + pad) || (y1 < -pad && y2 < -pad) || (y1 > H + pad && y2 > H + pad)) continue;
-        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
-      }
-      ctx.stroke();
-      ctx.globalAlpha = 0.5 * w; ctx.beginPath();
-      for (let i = 0; i < v.length; i += 2) {
-        const x = cx + v[i] * cr - v[i+1] * sr, y = cy + v[i] * sr + v[i+1] * cr;
-        if (x < -pad || x > W + pad || y < -pad || y > H + pad) continue;
-        ctx.rect(x - 1, y - 1, 2, 2);
-      }
-      ctx.fill();
-    }
-    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-  };
-  const loop = (now) => {
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
-    if (visible) { clock += dt; draw(); }
-    if (!reduce.matches) requestAnimationFrame(loop);
-  };
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
-  window.addEventListener('resize', resize); resize();
-  if (!reduce.matches) requestAnimationFrame(loop);
 })();
 </script>
 </body>
